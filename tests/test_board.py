@@ -489,6 +489,16 @@ class Run(unittest.TestCase):
         self.b("leave", "--as", "judge", "@lead bye")
         self.assertIn("@scout reported more after its findings were checked", self.b("done", "ok"))
 
+    def test_a_goodbye_after_a_pass_does_not_undo_it(self):
+        self.research()
+        self.b("join", "--as", "judge")
+        self.b("verdict", "pass", "--problems", "none", "--as", "judge", "--on", "scout", "opened a.py, it is")
+        self.b("leave", "--as", "scout", "@lead done, bye")
+        self.b("leave", "--as", "judge")
+        out = self.b("done", "ok")
+        self.assertNotIn("reported more", out)
+        self.assertIn("@scout said more after its findings passed", out)
+
     def test_a_verdict_does_not_cover_a_report_the_verifier_has_not_seen(self):
         self.research()
         self.b("join", "--as", "judge")

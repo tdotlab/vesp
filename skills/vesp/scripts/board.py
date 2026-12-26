@@ -256,7 +256,7 @@ class Board:
         return mine, other
 
     def reports(self, name, after=0):
-        return self.db.execute("SELECT * FROM posts WHERE author = ? AND seq > ? ORDER BY seq", (name, after)).fetchall()
+        return self.db.execute("SELECT * FROM posts WHERE author = ? AND seq > ? AND kind != 'bye' ORDER BY seq", (name, after)).fetchall()
 
     def print_of(self, w, upto=None):
         """What a verdict covers, so a pass goes stale when it changes: the files a worker owns, or for a read-only
@@ -383,7 +383,7 @@ class Board:
                 out.append(f"@{w['name']}'s {what} haven't been checked by a verifier.")
             elif why == "changed":
                 out.append(f"@{w['name']}'s files changed since a verifier last checked them." if owns
-                           else f"@{w['name']} reported more after its findings were checked.")
+                           else f"@{w['name']} reported more after its findings were checked (#{self.reports(w['name'])[-1]['seq']}).")
         return out
 
     def to_start(self):
@@ -577,7 +577,9 @@ def cmd_leave(a):
         stopped(b, m)
         text = text_of(a, "text", draft_of(m["name"]))
         if text.strip():
-            print(f"Posted #{b.post(m['name'], text)[0]}.")
+            # Said after its findings passed, so it is a goodbye and not more findings. "done" says nobody checked it.
+            after_pass = m["role"] == "worker" and not json.loads(m["owns"]) and b.reports(m["name"]) and not b.standing(m)
+            print(f"Posted #{b.post(m['name'], text, kind='bye' if after_pass else 'post')[0]}.")
         touch(b, m, state="left")
         b.seal(m["name"], "left")
         print("You are done. Stop here, and repeat your last word in your final reply.")
@@ -821,6 +823,8 @@ def cmd_done(a):
         print("Finished. Tell the user:")
         for g in b.unchecked() + b.changes():
             print(f"- {g}")
+        for p in b.db.execute("SELECT * FROM posts WHERE kind = 'bye' ORDER BY seq"):
+            print(f"- @{p['author']} said more after its findings passed (#{p['seq']}). Nobody checked that part.")
         for v in b.db.execute("SELECT * FROM verdicts WHERE accepted IS NOT NULL"):
             print(f"- You accepted a problem in @{v['worker']}'s work. Problem: see #{v['problem']}. Your reason: {v['accepted']}")
         before, now = json.loads((HERE / "before.json").read_text(encoding="utf-8")), scan(b.root)

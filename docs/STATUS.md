@@ -29,6 +29,14 @@ Haiku 5.5 was also given the router, Swarm mode and the Hermes or Muse file, and
 what it would do as lead there. It followed the Swarm steps and asked none of
 Teamwork's setup questions. That is a reading check, not a run on either host.
 
+### Research on the board
+
+Same setup, Full form: two read-only researchers and a verifier checking wrong notes
+against a small project. The verifier's verdicts on them were recorded: one held for a
+missed case, the researcher added it, and both passed. All the wrong notes were found.
+One researcher's goodbye after its pass made `done` call it unchecked. That was changed
+afterwards and only the automated tests have covered the change.
+
 ### Reports from two other hosts
 
 Both on 2026-12-26, on a research job, before the fixes that follow them. The details are
@@ -43,7 +51,7 @@ Fixed since: research can be checked on the board, the Meta AI app is sent strai
 Relay with 16 members, and the Muse notes warn about clicks and checkers that can see
 the conversation. Neither host has run the fixed version.
 
-The board has 47 automated tests.
+The board has 48 automated tests.
 
 ## Left for when Teamwork moves in
 
