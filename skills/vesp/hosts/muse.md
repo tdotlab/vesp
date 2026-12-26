@@ -23,8 +23,9 @@
 - **Managed:** manager, then workers and checkers. A manager must wait for every result
   before it replies; tell it so in its brief.
 - **Sentinel:** this session or none. Two levels aren't enough for a separate one.
-- **Progress:** use the file.
-- Default to light, and run workers one at a time.
+- **Timer:** if you have a schedule tool, set it for the chosen interval to run
+  `TEAM watch --once`, and remove it at the end. Not tried here.
+- Default to light and one checker, and run workers one at a time.
 - Keep builders' reports out of the chat where you can.
 
 ## Bot

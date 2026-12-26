@@ -31,9 +31,11 @@
   a weaker model for checkers than for workers.
 - **Sentinel:** all three choices. A separate one uses all three default layers, so it
   needs the depth at 3 or more.
-- **Progress:** `SendMessage` with `to: "main"`. It may need loading with `ToolSearch`
-  first. From a direct sub-agent it has been seen to arrive mid-run; from deeper down
-  it is untested.
+- **Timer:** run `TEAM watch` as a background command and end your turn. On your own
+  computer it has no time limit. In a cloud or `-p` session it is cut off (two hours at
+  most), so add `--max 110`, ask for that `timeout`, and run it again when it returns.
+  If it can't run, use `CronCreate` with `TEAM watch --once`. Both need the session
+  left open.
 
 ## Bot: desktop app
 

@@ -39,8 +39,9 @@
 - **Flat** by default. **Managed** if the depth is 2 or more; tell the user the setting
   exists if the job is long.
 - **Sentinel:** none at depth 1, this session at 2, any of the three at 3 or more.
-- **Progress:** use the file. Children can't send messages, though Hermes shows some of
-  their activity itself.
+- **Timer:** run `TEAM watch` as a background terminal command with
+  `notify_on_complete`, then end your turn. A one-shot or cron run can't be woken, so it
+  has no timer and no Sentinel.
 - **Models:** with `any-model`, ask for provider, model and effort for each level. The
   same model can come from several providers, so always name the provider.
   `hermes config get model` prints what this Hermes normally uses. `hermes auth list`
@@ -51,17 +52,19 @@
   To check what really ran, read `route` in the result, or for a background run `model`
   per task in the `manifest.json` next to its live transcripts. If it isn't what the
   user chose, tell them, and don't count a check that ran on the wrong model.
-- **Round 1 form.** Send these three questions with `clarify`, with every choice, in
-  these words. You may reorder the choices to put your suggestion first and mark it
+- **Round 1 form.** Send these questions with `clarify`, with every choice, in these
+  words. You may reorder the choices to put your suggestion first and mark it
   "(recommended)". Don't shorten the lists: a choice you wouldn't pick is still the
-  user's to pick. Add up to two questions of your own about the job. A form holds five
-  questions with four choices each, and may time out.
+  user's to pick. A form holds five questions with four choices each, and may time out,
+  so send questions about the job in a second form.
 
   ```json
   [{"question": "How big should the team be?",
-    "choices": ["Light: 1 worker, 1 reviewer",
-                "Standard: 1-3 workers, 3 checkers",
-                "Heavy: up to 5 workers, 4 checkers"]},
+    "choices": ["Light: 1 worker", "Standard: 1-3 workers", "Heavy: up to 5 workers"]},
+   {"question": "How much checking?",
+    "choices": ["One fresh checker per milestone (usual)",
+                "Full crew: critic, challenger and auditor (many more tokens)",
+                "None: nothing gets checked"]},
    {"question": "How should the team be staffed?",
     "choices": ["New sub-agents each time",
                 "Sub-agents, but keep the same worker for fixes",
@@ -69,12 +72,14 @@
    {"question": "Who is the Sentinel, the one who double-checks the managers?",
     "choices": ["This session",
                 "A separate one (sub-agents only)",
-                "None: this session leads the whole job"]}]
+                "None: this session leads the whole job"]},
+   {"question": "How often should I check the team is still moving?",
+    "choices": ["Every hour (usual)", "Every 3 hours", "Never"]}]
   ```
 
-  Only two things may be left out, and you must tell the user when you do: the profile
+  Only these may be left out, and you must tell the user when you do: the profile
   choice, if you have no `kanban_create` tool (`hermes tools enable kanban` and a new
-  chat turn it on), and Sentinel choices the depth rules out.
+  chat turn it on), and Sentinel or timer choices this host rules out.
 - **What the staffing choices mean:**
   - **New each time** (suggest this). Every worker starts with a clean context.
   - **Keep the worker** (not in one-shot runs). Within a milestone, the manager sends
@@ -84,9 +89,9 @@
     argues with a finding instead of fixing it.
   - **A profile for each role.** The team works through Hermes's Kanban board instead
     of sub-agents. Each profile has its own model, skills and history, stays around for
-    the next job, and its sessions can be opened under it. Read Teamwork's
-    `hermes-profiles.md` before round 2 and follow it. The nesting depth doesn't
-    matter, and a separate Sentinel isn't needed: this session is free between cards.
+    the next job, and its sessions can be opened under it. Read `hermes-profiles.md`,
+    next to this file, before round 2 and follow it. The nesting depth doesn't matter,
+    and a separate Sentinel isn't needed: this session is free between cards.
 
   Whatever the user picks, every checker starts fresh, never as a continued one.
 - Long summaries can be cut off, so the report files matter. After `/stop` or a

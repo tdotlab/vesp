@@ -16,10 +16,13 @@
   everyone sees everything. Teamwork's ideas (briefs to approve, milestones, hidden
   reports) belong in Teamwork mode.
 - Never paste in text from Antigravity's built-in skills. Work from its public docs.
+- `scripts/team.py` is Teamwork's gate script, under the same rules. It reads files and
+  can't prove who wrote them; the README says so.
+- After changing Teamwork's process, run it with a planted fault, on a small model.
 - The board sees file contents, not who wrote them. Don't let it, or a doc, claim
   more. If what it can see changes, update "What the board can't see" in the README.
 - The text the board prints is what steers the members. Keep it short: it is paid for
   on every run.
-- Run `python -m unittest discover tests` after changing the board. Update
+- Run `python -m unittest discover tests` after changing either script. Update
   `docs/STATUS.md` with what was really run, on which agent and model.
 - This repo is public. Keep notes about anyone's machines or accounts out of it.

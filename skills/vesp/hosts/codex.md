@@ -37,9 +37,10 @@ approval nobody can give fails.
   only means nothing has arrived yet.
 - **Sentinel:** with `fork_turns`, all three, but a separate one and its manager use two
   of the three places, so suggest this session instead.
-- **Progress:** with `fork_turns`, `send_message` to the main thread, if the manager can
-  see its name. It doesn't wake an idle session, so the line may only show at the next
-  turn. Otherwise use the file.
+- **Timer:** no way to wake an idle session has been found, so keep the turn open:
+  `wait_agent` on the manager with the longest `timeout_ms` allowed (3600000, one hour,
+  by default), and at each timeout run `TEAM watch --once`. That is a turn an hour, so
+  offer hourly or never.
 
 ## Bot
 

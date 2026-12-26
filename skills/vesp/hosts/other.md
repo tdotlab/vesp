@@ -9,11 +9,10 @@ they can only run one after another, it still works but saves no time: tell the 
 
 ## Teamwork
 
-- Any tool that starts an agent with a fresh context will do.
-- **No sub-agents at all:** run light, with the user opening a fresh session for each
-  check and pointing it at the brief and role text. If everything has to happen in one
-  conversation, say plainly that the checks weren't independent, and never call the
-  result audited.
+- Any tool that starts an agent with a fresh context will do. If you can't tell whether
+  sub-agents can start their own, start managed: the manager answers `NO-NESTING`.
+- **Timer:** if a background command can wake you, run `TEAM watch` that way. If you
+  have a scheduler, run `TEAM watch --once` on it. Otherwise say there is no timer.
 
 ## Bot
 

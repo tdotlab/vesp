@@ -14,3 +14,10 @@ from this note.
 - If members can't run Python on the same files as you, use the Relay form.
 - With no file system at all, keep the list and the work in the chat, and give the
   user each finished file whole.
+
+## Teamwork
+
+- One level of sub-agents means flat: you are the lead, and there is no manager.
+- Meta AI app: a sub-agent's files reach you only when it finishes, so use the Relay
+  form.
+- **Timer:** none. Say so in round 1.

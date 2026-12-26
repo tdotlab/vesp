@@ -31,3 +31,10 @@ Run once on 2026.12.20, with two bots.
 - **Checking what the user typed in a session:** `sessions_history` with its
   `sessionKey`.
 - **Opening one:** the sidebar of the OpenClaw app or browser page.
+
+## Teamwork
+
+- **Managed** if a sub-agent can start its own; if unsure, start managed and let the
+  manager answer `NO-NESTING`. Leave `visible` off.
+- **Timer:** run `TEAM watch` as a background command with `timeoutSeconds: 0`, then end
+  your turn with `sessions_yield`. Not tried.
