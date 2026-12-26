@@ -1,7 +1,8 @@
 # Status
 
-Updated 2026-12-26. Step 1 of the merge: Swarm is in, with a router and reduced
-forms. Teamwork, Bot and Orchestrator haven't moved.
+Updated 2026-12-26. Swarm is in, with a router and reduced forms, and the host notes
+of Swarm, Teamwork and Bot are merged into one file per host. The Teamwork, Bot and
+Orchestrator processes haven't moved.
 
 ## Run as Vesp
 
@@ -18,19 +19,37 @@ taking tools away, not run on a real chat app.
 The first Relay run didn't re-check a fix, though it admitted that. The wording was
 tightened and the second run did.
 
+### After merging the host notes
+
+Same setup and job, Full form only. The lead read `modes/swarm.md` and
+`hosts/claude-code.md`, took no Teamwork or Bot step, and ran two workers and a
+verifier, which found no rule broken. 22 tests pass when rerun.
+
+Haiku 5.5 was also given the router, Swarm mode and the Hermes or Muse file, and asked
+what it would do as lead there. It followed the Swarm steps and asked none of
+Teamwork's setup questions. That is a reading check, not a run on either host.
+
 The board has 40 automated tests.
+
+## Left for when Teamwork moves in
+
+Its host file opened with process rather than host facts, which belongs in the mode
+file: a lead that can't tell whether sub-agents nest starts managed and the manager
+answers `NO-NESTING` if it can't, what "Sentinel" and "Progress" refer to, and the
+`progress.md` fallback.
 
 ## Not tested
 
-The Meta AI app or any other chat app. Vesp on any host except Claude Code. More than
-two workers, a race, a long run, replacing a dead member with a real model, picking up
-a run in a new session, changing models, and what a model does with a changed-file
-warning or a pass that no longer holds.
+Teamwork and Bot sections of the host files, from Vesp. The Meta AI app or any other
+chat app. Vesp on any host except Claude Code. More than two workers, a race, a long
+run, replacing a dead member with a real model, picking up a run in a new session,
+changing models, and what a model does with a changed-file warning or a pass that no
+longer holds.
 
 ## Run as the standalone Swarm, before the move
 
-All on 2026-12-24, small jobs, with the same board and process. These show the host
-notes work; none has been rerun as Vesp.
+All on 2026-12-24, small jobs, with the same board and process. They ran on what are now
+the Swarm sections of the host files; none has been rerun as Vesp.
 
 | Agent | Runs |
 | --- | --- |
