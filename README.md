@@ -29,6 +29,10 @@ A chat app that refuses a skill with a script in it (Gemini Chat): run
 `python tools/noscript.py` and upload `dist/vesp-noscript.zip`. It is built from the
 same files, without `board.py`, so it has only the Relay and Solo forms.
 
+Gemini Chat couldn't use that zip either (one try). Unzip it, make a plain skill by
+hand in the app from `SKILL.md`, and give it `modes/swarm.md` and `hosts/gemini.md`.
+That loaded and ran Swarm. Teamwork's files haven't been tried there.
+
 Hermes: clone this repo and add the full path of its `skills` folder to
 `skills.external_dirs` in `~/.hermes/config.yaml`. Hermes may rewrite installed
 skills by itself, so point it at a copy you don't mind losing.

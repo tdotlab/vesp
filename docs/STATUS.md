@@ -66,15 +66,22 @@ unless said otherwise.
 
 Fixed since: the lead saves the checker's start under such a cap, the board takes those
 arguments, `gemini` has a host file, there is a script-free zip, and a checker has to
-search for itself before passing a "not found". None of the Gemini app or Antigravity
-has run the fixed version, and no run has tried the new cap rule.
+search for itself before passing a "not found". Apart from the Gemini Chat run below,
+neither the Gemini app nor Antigravity has run these fixes, and no run has tried the
+new cap rule.
 
 One Claude Code check of the last one, Haiku 5.5: a checker was given a planted report
 with a wrong "not found" over three small files. It caught it and said what it had
 searched. A second checker on the old board text caught it too, so this shows the new
 line does no harm, not that it helps.
 
-The script-free zip has automated tests only. Gemini Chat hasn't been given it.
+Gemini Chat was then tried with the script-free build (`3c474fb`), by its own account.
+It couldn't use the zip. A skill made by hand from `SKILL.md`, `modes/swarm.md` and
+`hosts/gemini.md` loaded. Swarm ran in Solo form, said so, and called its check a
+self-check. It could search but not open pages, and ran out of tool calls after five
+search batches, before rechecking its "not found" cells. It said those were unchecked.
+The research itself wasn't verified. The notes about that limit were added afterwards
+and have not been run.
 
 There are 74 automated tests.
 
