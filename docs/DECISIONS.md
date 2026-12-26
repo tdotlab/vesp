@@ -26,3 +26,10 @@ with what was checked, and looks at every verifier's verdict, before saying so.
 (2026-12-26)
 
 **Run folders are still `.swarm/`.** Renaming them buys nothing yet. (2026-12-26)
+
+**Research is checked through its reports.** A worker that owns no files can be given a
+verdict. The verdict is tied to its latest post, so reporting more makes the pass stale,
+and the verifier is shown its reports whole, whoever they were sent to. `done` lists
+findings nobody checked. Fingerprinting the sources was not tried: the board can't know
+which ones a researcher read. A real run found the gap: every verdict on read-only
+research was refused. (2026-12-26)

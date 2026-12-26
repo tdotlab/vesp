@@ -29,7 +29,21 @@ Haiku 5.5 was also given the router, Swarm mode and the Hermes or Muse file, and
 what it would do as lead there. It followed the Swarm steps and asked none of
 Teamwork's setup questions. That is a reading check, not a run on either host.
 
-The board has 40 automated tests.
+### Reports from two other hosts
+
+Both on 2026-12-26, on a research job, before the fixes that follow them. The details are
+each run's own account.
+
+| Host | What happened |
+| --- | --- |
+| Muse | Full form, with a working board: five workers and a verifier in waves. All five verdicts were refused because the workers owned no files, and `done` didn't flag their findings as unchecked. A safety check stopped the run three times until the user clicked |
+| Meta AI app | Relay form: sub-agents' files arrive only when they finish, and `board.py` couldn't be copied in. 44 sub-agents, at most 16 at once, one level deep |
+
+Fixed since: research can be checked on the board, the Meta AI app is sent straight to
+Relay with 16 members, and the Muse notes warn about clicks and checkers that can see
+the conversation. Neither host has run the fixed version.
+
+The board has 47 automated tests.
 
 ## Left for when Teamwork moves in
 
@@ -40,8 +54,8 @@ answers `NO-NESTING` if it can't, what "Sentinel" and "Progress" refer to, and t
 
 ## Not tested
 
-Teamwork and Bot sections of the host files, from Vesp. The Meta AI app or any other
-chat app. Vesp on any host except Claude Code. More than two workers, a race, a long
+Teamwork and Bot sections of the host files, from Vesp. Any chat app except the Meta AI
+report above. ChatGPT. More than two workers in Claude Code, a race, a long
 run, replacing a dead member with a real model, picking up a run in a new session,
 changing models, and what a model does with a changed-file warning or a pass that no
 longer holds.

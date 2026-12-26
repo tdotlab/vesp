@@ -60,8 +60,10 @@ Start the verifier after the workers.
   waves and keep a slot for the verifier.
 - Stay lean. Eight unrelated files can be eight workers. A change that all hangs on
   one function is one worker, and then a swarm is the wrong tool: say so.
-- If anyone changes files, add a verifier, about one for every two to four workers.
-- Leave `--owns` out for someone who only reads, such as an investigator.
+- Add a verifier when anyone changes files, or when others will rely on what someone
+  found: about one for every two to four workers.
+- Leave `--owns` out for someone who only reads, such as an investigator. What they
+  post is their work, and the verifier checks it against the sources.
 - When pieces must fit together, decide the interface yourself and put it in every
   brief that needs it. If the user wants the members to work it out, say who decides
   and who asks.
@@ -153,7 +155,8 @@ Run it the same way, with yourself as the board.
   needs, have it return whole files or exact changes, and apply them yourself.
 - Pass on only what another member needs.
 - Give the verifier the request, the briefs and the work itself. A worker's report
-  says where to look; it isn't proof.
+  says where to look; it isn't proof. For research the report is the work, so have the
+  verifier open the sources.
 - Send a failure, with the current files, to a new worker. A fix isn't done until a
   verifier has checked it, so start one on it before you report.
 - Nothing here notices an overwrite or an out-of-date pass. If a file changes after
