@@ -1,73 +1,53 @@
-# Swarm
+# Vesp
 
-A skill for jobs that split into pieces. Your agent gives each piece to a sub-agent,
-runs them at the same time, and puts them all on one shared message board, with a
-verifier checking the work.
+One skill that splits a job between agents and takes whatever form your host allows.
+It replaces the separate [Swarm](https://github.com/tdotlab/swarm),
+[Teamwork](https://github.com/tdotlab/teamwork), [Bot](https://github.com/tdotlab/bot)
+and Orchestrator, one at a time. **So far only Swarm has moved in.**
 
-The rule that carries it: the board only says what it can show. It refuses two
-members the same file, drops a pass when the files change, and says when a file
-changed while its owner couldn't have been writing it. It doesn't know who wrote
-anything.
+The job picks the mode. The host picks the form:
 
-It follows the public description of Google Antigravity's
-[`/swarm`](https://antigravity.google/docs/swarm), written from scratch to run
-inside other agents. Each run stays within one agent. For long projects that need a
-brief and milestones, use [Teamwork](https://github.com/tdotlab/teamwork).
+| Your agent has | What Vesp does |
+| --- | --- |
+| Sub-agents that share your files and can run Python | **Full.** Members talk on one shared message board, with a verifier checking the work |
+| Sub-agents, but no shared files or no Python | **Relay.** The lead passes the messages itself |
+| No sub-agents | **Solo.** One agent does the pieces in order, then checks its own work and says so |
 
-It has two parts:
-
-- **The skill**, in [`skills/swarm/SKILL.md`](skills/swarm/SKILL.md): how the lead
-  runs a swarm. Plain Markdown.
-- **The board**, in [`skills/swarm/scripts/board.py`](skills/swarm/scripts/board.py):
-  one Python file, no dependencies. It carries the posts, wakes whoever is named,
-  tells the lead when someone needs starting or everyone has stalled, and keeps track
-  of who owns what and what has been checked.
-
-It needs Python 3.9 or later, and an agent that can run several sub-agents at once.
+A weak host never gets a refusal. It gets the reduced form, told to you in one line.
 
 ## Install
 
 Claude Code, Codex, OpenCode and [others](https://github.com/vercel-labs/skills):
 
 ```sh
-npx skills add tdotlab/swarm -g
+npx skills add tdotlab/vesp -g
 ```
 
-Hermes: clone [the repo](https://github.com/tdotlab/swarm) and add the full path of
-its `skills` folder to `skills.external_dirs` in `~/.hermes/config.yaml`. Then start
-a new session.
+A chat app that takes one upload: zip the `skills/vesp` folder and give it that.
 
-Muse: give it a link to the `skills/swarm` folder and ask it to add it as a custom
-skill. This way of installing hasn't been tried.
+Hermes: clone this repo and add the full path of its `skills` folder to
+`skills.external_dirs` in `~/.hermes/config.yaml`. Hermes may rewrite installed
+skills by itself, so point it at a copy you don't mind losing.
 
-Antigravity has its own `/swarm`. Use that one.
+If the standalone `swarm` skill is also installed, both answer to "swarm". Keep one.
 
 ## Use
 
-    /swarm Add input validation to the users, orders and products handlers, with tests
+    /vesp Add input validation to the users, orders and products handlers, with tests
 
-It starts right away, without questions or a plan to approve. Watch the board live
-with `python .swarm/<name>/board.py show --follow`. The run stays in `.swarm/<name>/`
-inside your project, so a new session can pick it up.
+It starts right away, without questions or a plan to approve. In the Full form, watch
+the board live with `python .swarm/<name>/board.py show --follow`. The run stays in
+`.swarm/<name>/` inside your project, so a new session can pick it up.
 
 It uses many more tokens than one agent. Members sleep in a waiting command, which
 uses none while it sleeps.
 
-## Where it works
+## Layout
 
-| Agent | Tried | Differences and limits |
-| --- | --- | --- |
-| Claude Code | One full run | You can keep talking to the lead while it waits |
-| OpenCode 2 | Three full runs | The lead has to sit and wait |
-| Muse | One full run | One model for everyone. Its safety check once stopped the lead; the board was reworded and not run there since |
-| Antigravity | One full run | It has its own `/swarm`, so this one is only for testing |
-| Hermes | Two full runs, Windows and Linux | In one-shot and cron runs the lead can't steer until members finish, and only two sub-agents may start. Hermes may rewrite installed skills by itself, so give it a copy |
-| Codex | One full run, in the terminal | The sandbox must allow writing in the project |
-| OpenClaw | Two full runs | Its command tool needs `awaitResults` for the members' waiting command |
-
-All runs were small: two to four workers and a verifier. Details are in
-[docs/STATUS.md](docs/STATUS.md), and what to do on each agent is in
-[the host notes](skills/swarm/references/hosts.md).
+    skills/vesp/SKILL.md      router: which mode, which form, rules for every form
+    skills/vesp/modes/        one file per mode
+    skills/vesp/hosts/        one short file per host
+    skills/vesp/scripts/      board.py, the message board (standard library, Python 3.9+)
 
 ## What the board can't see
 
@@ -89,9 +69,11 @@ formatter, or a command the owner left running. It also assumes `wait` really ho
 the member: an agent that moves it to the background and keeps editing would set off
 a false one.
 
+The Relay and Solo forms have no board, so none of these checks happen there.
+
 ## Test
 
     python -m unittest discover tests
 
 No models and no network. They cover the board, not how well any model follows the
-skill.
+skill. What has been run with real agents is in [docs/STATUS.md](docs/STATUS.md).
