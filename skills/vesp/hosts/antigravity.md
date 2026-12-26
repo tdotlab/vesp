@@ -1,6 +1,6 @@
 # Antigravity
 
-- Sub-agents can nest up to 10 layers.
+- Sub-agents can nest 10 layers in the app. The terminal's default is 5 since 1.6.4.
 - Its sandbox can block writes to `.git` and some commands, so expect uncommitted work.
 
 ## Swarm

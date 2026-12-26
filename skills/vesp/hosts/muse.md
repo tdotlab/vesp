@@ -5,7 +5,10 @@
 - Agents nest two levels below you. The lowest level has no spawn tool.
 - **Assume sub-agents can see your conversation.** They also get your standing memory
   and identity files. Keep your opinion of the work out of the chat, and out of memory,
-  until a checker has given its own.
+  until a checker has given its own. A checker here isn't blind, so say in your final
+  report that it could see the conversation.
+- **A safety check can stop the run until the user clicks,** more than once. Don't
+  promise it will finish unattended.
 - **Models:** can't be set. Everything runs on Muse's main model.
 - Sub-agents share a small VM. Run two or three at most.
 - Keep the project in the persistent workspace, not a temp folder.
@@ -22,8 +25,7 @@
 - **Sentinel:** this session or none. Two levels aren't enough for a separate one.
 - **Progress:** use the file.
 - Default to light, and run workers one at a time.
-- Treat checkers here as not blind. Keep builders' reports out of the chat where you
-  can, and say so in the final report.
+- Keep builders' reports out of the chat where you can.
 
 ## Bot
 

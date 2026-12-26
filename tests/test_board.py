@@ -457,6 +457,86 @@ class Run(unittest.TestCase):
         numbers = [int(n) for n in re.findall(r"^#(\d+) ", self.b("show"), re.M)]
         self.assertEqual(numbers, list(range(1, 43)))  # 6 briefs, 36 posts, none lost
 
+    def research(self):
+        """A read-only worker that has reported, and a verifier that has joined."""
+        self.b("add", "scout", "Find where a is set")
+        self.b("add", "judge", "Check it", "--role", "verifier")
+        joined = self.b("join", "--as", "scout")
+        self.b("post", "--as", "scout", "@judge it is set in a.py line 1")
+        return joined
+
+    def test_research_can_be_checked(self):
+        self.assertIn('"post" it to @judge', self.research())
+        self.assertIn("it is set in a.py line 1", self.b("join", "--as", "judge"))
+        self.b("verdict", "pass", "--problems", "none", "--as", "judge", "--on", "scout", "opened a.py, it is")
+        self.assertIn("Your work passed", self.b("wait", "--as", "scout", "--seconds", "5"))
+        self.b("leave", "--as", "judge", "@lead bye")
+        self.assertNotIn("findings", self.b("done", "ok"))
+
+    def test_done_lists_research_nobody_checked(self):
+        self.b("add", "scout", "Find where a is set")
+        self.b("join", "--as", "scout")
+        self.b("leave", "--as", "scout", "@lead it is set in a.py line 1")
+        self.assertIn("@scout's findings haven't been checked", self.b("done", "ok"))
+
+    def test_a_research_pass_expires_when_more_is_reported(self):
+        self.research()
+        self.b("join", "--as", "judge")
+        self.b("verdict", "pass", "--problems", "none", "--as", "judge", "--on", "scout", "opened a.py, it is")
+        self.b("post", "--as", "scout", "@lead also, b.py sets it again")
+        self.assertIn("Not passed: you reported more", self.b("wait", "--as", "scout", "--seconds", "5"))
+        self.b("leave", "--as", "scout")
+        self.b("leave", "--as", "judge", "@lead bye")
+        self.assertIn("@scout reported more after its findings were checked", self.b("done", "ok"))
+
+    def test_a_goodbye_after_a_pass_does_not_undo_it(self):
+        self.research()
+        self.b("join", "--as", "judge")
+        self.b("verdict", "pass", "--problems", "none", "--as", "judge", "--on", "scout", "opened a.py, it is")
+        self.b("leave", "--as", "scout", "@lead done, bye")
+        self.b("leave", "--as", "judge")
+        out = self.b("done", "ok")
+        self.assertNotIn("reported more", out)
+        self.assertIn("@scout said more after its findings passed", out)
+
+    def test_a_verdict_does_not_cover_a_report_the_verifier_has_not_seen(self):
+        self.research()
+        self.b("join", "--as", "judge")
+        long = "@lead also " + "x" * 300 + " and the end of it"
+        self.b("post", "--as", "scout", long)
+        verdict = ("verdict", "pass", "--problems", "none", "--as", "judge", "--on", "scout", "opened a.py, it is")
+        out = self.b(*verdict, ok=False)
+        self.assertIn("Not recorded", out)
+        self.assertIn("and the end of it", out)  # in full, not shortened
+        self.assertIn("Posted #", self.b(*verdict))
+
+    def test_a_verifier_reads_reports_sent_to_others_in_full(self):
+        self.research()
+        self.b("join", "--as", "judge")
+        self.b("post", "--as", "scout", "@lead also " + "x" * 300 + " and the end of it")
+        self.b("post", "--as", "lead", "@judge go on")
+        self.assertIn("and the end of it", self.b("wait", "--as", "judge", "--seconds", "5"))
+
+    def test_a_problem_in_research_can_be_accepted(self):
+        self.research()
+        self.b("join", "--as", "judge")
+        self.b("verdict", "pass", "--problems", "some", "--as", "judge", "--on", "scout", "line 1 holds, line 2 was not opened")
+        self.b("leave", "--as", "scout")
+        self.b("leave", "--as", "judge")
+        self.b("accept", "scout", "line 2 is not used")
+        out = self.b("done", "ok")
+        self.assertIn("You accepted a problem in @scout's work", out)
+        self.assertNotIn("findings", out)
+
+    def test_there_is_nothing_to_pass_before_a_report(self):
+        self.b("add", "scout", "Find where a is set")
+        self.b("add", "judge", "Check it", "--role", "verifier")
+        self.b("join", "--as", "scout")
+        self.b("join", "--as", "judge")
+        out = self.b("verdict", "pass", "--problems", "none", "--as", "judge", "--on", "scout", "fine", ok=False)
+        self.assertIn("hasn't reported", out)
+        self.b("leave", "--as", "scout", "@lead gave up")
+
 
 if __name__ == "__main__":
     unittest.main()

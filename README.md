@@ -69,6 +69,12 @@ formatter, or a command the owner left running. It also assumes `wait` really ho
 the member: an agent that moves it to the background and keeps editing would set off
 a false one.
 
+For a worker that owns no files, such as a researcher, what gets checked is what it
+posted. Its pass stops counting when it posts again, except for a last word given with
+`leave` after the pass, which `done` lists as unchecked. The board doesn't see the sources,
+so a page or file that changes afterwards goes unnoticed, and it can't tell whether the
+verifier opened any of them.
+
 The Relay and Solo forms have no board, so none of these checks happen there.
 
 ## Test

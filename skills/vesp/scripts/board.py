@@ -56,7 +56,7 @@ WORKER = """You are @{me}, a worker in a swarm: several agents doing one job at 
 
 VERIFIER = """You are @{me}, a verifier in a swarm: several agents doing one job at the same time, talking on a shared board. You check {checks}.
 
-- Read the changes, run the tests yourself, then try to break it: edge cases, bad input, what a user would really do. A report on the board says where to look; it isn't proof.
+- Read the changes, run the tests yourself, then try to break it: edge cases, bad input, what a user would really do. A report on the board says where to look; it isn't proof.{research}
 - Check against the user's request, not only what the worker was told. If @lead's brief leaves out part of the request, adds a rule or reads it differently, say so with --problems some.
 - You report, the author fixes. Put throwaway scripts in {notes}.
 - Write what you ran and saw to {draft}, then give your answer with one of these. It is posted for you:
@@ -255,13 +255,24 @@ class Board:
             (mine if m["name"] in dest or "all" in dest else other).append(p)
         return mine, other
 
+    def reports(self, name, after=0):
+        return self.db.execute("SELECT * FROM posts WHERE author = ? AND seq > ? AND kind != 'bye' ORDER BY seq", (name, after)).fetchall()
+
+    def print_of(self, w, upto=None):
+        """What a verdict covers, so a pass goes stale when it changes: the files a worker owns, or for a read-only
+        worker its reports. upto: the last post the verifier has been shown."""
+        owns = json.loads(w["owns"])
+        if owns:
+            return fingerprint(self.root, owns)
+        return f"post {max((p['seq'] for p in self.reports(w['name']) if upto is None or p['seq'] <= upto), default=0)}"
+
     def verifiers_of(self, name):
         return [v["name"] for v in self.members("verifier") if any(w["name"] == name for w in self.checked_by(v))]
 
     def standing(self, w):
-        """Why a worker's files don't count as passed as they are now, as (reason, the held verdict). None if they do."""
+        """Why a worker's work doesn't count as passed as it is now, as (reason, the held verdict). None if it does."""
         rows = self.db.execute("SELECT * FROM verdicts WHERE worker = ?", (w["name"],)).fetchall()
-        now = fingerprint(self.root, json.loads(w["owns"]))
+        now = self.print_of(w)
         current = [r for r in rows if r["print"] == now]
         held = [r for r in current if r["problem"] and not r["accepted"]]
         if any(not r["pass"] for r in current):
@@ -278,19 +289,26 @@ class Board:
         if not why:
             return ""
         to = " and ".join("@" + v for v in self.verifiers_of(m["name"])) or "@lead"
-        return {"failed": f'Not passed: your files failed their last check. Fix that, post to {to}, then "wait".',
+        owns = json.loads(m["owns"])
+        what = "files" if owns else "findings"
+        changed = (f"Not passed: your files changed since a verifier last checked them. Find out why, post to {to} to have them checked again"
+                   if owns else f"Not passed: you reported more than a verifier has checked. Post to {to} to have it checked")
+        return {"failed": f'Not passed: your {what} failed their last check. Fix that, post to {to}, then "wait".',
                 "held": 'Not passed yet: a verifier noticed something, and @lead decides. Run "wait" again.',
-                "changed": "Not passed: your files changed since a verifier last checked them. "
-                           f'Find out why, post to {to} to have them checked again, then "wait".',
+                "changed": f'{changed}, then "wait".',
                 "unchecked": f'Not passed: nothing has been checked. Post to {to}, then "wait".'}[why[0]]
 
     def checked_by(self, v):
         only = json.loads(v["checks"])
-        return [w for w in self.members("worker", alive=False) if json.loads(w["owns"]) and (not only or w["name"] in only)]
+        return [w for w in self.members("worker", alive=False) if not only or w["name"] in only]
 
     def take(self, m):
         """Unread posts as text, marked read. In full if they are for this member, shortened if not."""
         mine, other = self.unread(m)
+        if m["role"] == "verifier":  # a report it may pass is shown whole, whoever it was sent to
+            readers = {w["name"] for w in self.checked_by(m) if not json.loads(w["owns"])}
+            mine = sorted(mine + [p for p in other if p["author"] in readers], key=lambda p: p["seq"])
+            other = [p for p in other if p["author"] not in readers]
         full = [f"#{p['seq']} from @{p['author']}:\n{p['text']}" for p in mine]
         short = []
         for p in other:
@@ -351,18 +369,21 @@ class Board:
         """Work with no current pass. Dropped workers count: their files are still there."""
         out = []
         for w in self.members("worker", alive=False):
-            if not json.loads(w["owns"]) or not w["starts"]:
+            owns = json.loads(w["owns"])
+            if not w["starts"] or not (owns or self.reports(w["name"])):  # nothing changed and nothing said
                 continue
+            what = "files" if owns else "findings"
             why, held = self.standing(w) or (None, None)
             if why == "failed":
-                out.append(f"@{w['name']}'s files failed their last check.")
+                out.append(f"@{w['name']}'s {what} failed their last check.")
             elif why == "held":
-                out.append(f"@{w['name']}'s files work, but @{held['verifier']} noticed something (#{held['problem']}). "
+                out.append(f"@{w['name']}'s {what} {'work' if owns else 'hold up'}, but @{held['verifier']} noticed something (#{held['problem']}). "
                            f"Send it back, or run: accept {w['name']} \"why it is fine\"")
             elif why == "unchecked":
-                out.append(f"@{w['name']}'s files haven't been checked by a verifier.")
+                out.append(f"@{w['name']}'s {what} haven't been checked by a verifier.")
             elif why == "changed":
-                out.append(f"@{w['name']}'s files changed since a verifier last checked them.")
+                out.append(f"@{w['name']}'s files changed since a verifier last checked them." if owns
+                           else f"@{w['name']} reported more after its findings were checked (#{self.reports(w['name'])[-1]['seq']}).")
         return out
 
     def to_start(self):
@@ -476,7 +497,11 @@ def cmd_join(a):
         fill = dict(me=m["name"], cmd=command(), draft=draft_of(m["name"]), notes=(HERE / "notes" / m["name"]).as_posix())
         (HERE / "notes" / m["name"]).mkdir(exist_ok=True)
         if m["role"] == "verifier":
-            role = VERIFIER.format(checks=", ".join("@" + c for c in checks) + "'s work" if checks else "every worker's work", **fill)
+            readers = [w for w in b.checked_by(m) if not json.loads(w["owns"])]
+            research = ("\n- For a worker that owns no files, its report is the work. Open the sources yourself, and say which claims you checked."
+                        if readers else "")
+            role = VERIFIER.format(checks=", ".join("@" + c for c in checks) + "'s work" if checks else "every worker's work",
+                                   research=research, **fill)
         else:
             to = " and ".join("@" + v for v in verifiers) or "@lead"
             role = WORKER.format(
@@ -484,12 +509,17 @@ def cmd_join(a):
                 else "You only read and report. Change nothing in the project.",
                 report=f'When it works, "post" to {to}: what you did, the command you ran, what it printed. Then "wait". If it comes '
                        'back with problems, fix them and post again. When you are told it passed, stop.' if owns
+                else f'When you have your answer, "post" it to {to}: what you found and where, with file and line or the source. Then "wait". '
+                     'If it comes back with problems, correct it and post again. When you are told it passed, stop.' if verifiers
                 else 'When you have your answer, "leave" with it: what you found and where, with file and line.', **fill)
         team = "\n".join(f"  @{o['name']} ({o['role']}{', owns ' + ', '.join(json.loads(o['owns'])) if json.loads(o['owns']) else ''})"
                          for o in b.members() if o["name"] != m["name"])
         parts = [role, HOW.format(**fill), f"Project: {b.root}\nOthers:\n{team}", f"The user's request, as @lead put it on the board:\n{b.info('goal')}"]
         if m["role"] == "verifier":
             parts.append("What each worker was told:\n" + "\n\n".join(f"@{w['name']}: {w['brief']}" for w in b.checked_by(m)))
+            said = [f"#{p['seq']} from @{p['author']}:\n{p['text']}" for w in readers for p in b.reports(w["name"])]
+            if said:
+                parts.append("Reports to check:\n" + "\n\n".join(said))
         parts.append(f"Your brief:\n{m['brief']}")
         if again:
             own = [p for p in b.db.execute("SELECT * FROM posts WHERE author = ? ORDER BY seq", (m["name"],))][-5:]
@@ -547,7 +577,9 @@ def cmd_leave(a):
         stopped(b, m)
         text = text_of(a, "text", draft_of(m["name"]))
         if text.strip():
-            print(f"Posted #{b.post(m['name'], text)[0]}.")
+            # Said after its findings passed, so it is a goodbye and not more findings. "done" says nobody checked it.
+            after_pass = m["role"] == "worker" and not json.loads(m["owns"]) and b.reports(m["name"]) and not b.standing(m)
+            print(f"Posted #{b.post(m['name'], text, kind='bye' if after_pass else 'post')[0]}.")
         touch(b, m, state="left")
         b.seal(m["name"], "left")
         print("You are done. Stop here, and repeat your last word in your final reply.")
@@ -577,20 +609,36 @@ def cmd_verdict(a):
             note = b.look(n)
             if note:
                 print(f"Note: {note}")
-        prints = {n: fingerprint(b.root, json.loads(can[n]["owns"])) for n in names}
-        for n in names:
-            b.db.execute("INSERT OR REPLACE INTO verdicts VALUES (?, ?, ?, ?, NULL, NULL)", (v["name"], n, a.result == "pass", prints[n]))
-        who = " ".join("@" + n for n in names)
-        if a.result == "fail":
-            seq, _ = b.post(v["name"], f"FAIL for {who}\n{text}", names, "fail")
-        elif a.problems == "some":
-            seq, _ = b.post(v["name"], f"WORKS, BUT for {who}. Not passed until @lead decides.\n{text}", ["lead"], "held")
-            for n in names:
-                b.db.execute("UPDATE verdicts SET problem = ? WHERE verifier = ? AND worker = ?", (str(seq), v["name"], n))
+        readers = [n for n in names if not json.loads(can[n]["owns"])]
+        silent = [n for n in readers if not b.reports(n)]
+        if silent and a.result == "pass":
+            raise Refused(f"Not recorded. @{silent[0]} hasn't reported anything, so there is nothing to pass.")
+        late = [f"#{p['seq']} from @{p['author']}:\n{p['text']}" for n in readers for p in b.reports(n, after=v["seen"])]
+        if late:
+            b.take(v)
+            print("Not recorded. This was posted after you last read the board. Check it, then give your verdict again.\n\n"
+                  + "\n\n".join(late))
         else:
-            seq, _ = b.post(v["name"], f"PASS for {who}\n{text}", ["lead"] + names, "pass")
-        touch(b, v)
-        print(f'Posted #{seq}. Now "wait".')
+            give_verdict(b, v, a, can, names, text)
+    if late:
+        sys.exit(1)
+
+
+def give_verdict(b, v, a, can, names, text):
+    prints = {n: b.print_of(can[n]) for n in names}
+    for n in names:
+        b.db.execute("INSERT OR REPLACE INTO verdicts VALUES (?, ?, ?, ?, NULL, NULL)", (v["name"], n, a.result == "pass", prints[n]))
+    who = " ".join("@" + n for n in names)
+    if a.result == "fail":
+        seq, _ = b.post(v["name"], f"FAIL for {who}\n{text}", names, "fail")
+    elif a.problems == "some":
+        seq, _ = b.post(v["name"], f"WORKS, BUT for {who}. Not passed until @lead decides.\n{text}", ["lead"], "held")
+        for n in names:
+            b.db.execute("UPDATE verdicts SET problem = ? WHERE verifier = ? AND worker = ?", (str(seq), v["name"], n))
+    else:
+        seq, _ = b.post(v["name"], f"PASS for {who}\n{text}", ["lead"] + names, "pass")
+    touch(b, v)
+    print(f'Posted #{seq}. Now "wait".')
 
 
 def cmd_accept(a):
@@ -599,11 +647,11 @@ def cmd_accept(a):
         why = text_of(a, "text", draft_of("lead")).strip()
         if not why:
             raise Refused("Say why it is fine. The user will see it.")
-        now = fingerprint(b.root, json.loads(w["owns"]))
+        now = b.print_of(w)
         done = b.db.execute("UPDATE verdicts SET accepted = ? WHERE worker = ? AND pass = 1 AND problem IS NOT NULL AND accepted IS NULL "
                             "AND print = ?", (why, w["name"], now)).rowcount
         if not done:
-            raise Refused(f"There is nothing to accept for @{w['name']}. A fail has to be fixed, and changed files have to be checked again.")
+            raise Refused(f"There is nothing to accept for @{w['name']}. A fail has to be fixed, and changed work has to be checked again.")
         b.post("lead", f"PASS for @{w['name']}. Accepted as it is: {why}", [w["name"]], "pass")
         print(f"Accepted. @{w['name']} has been told.")
 
@@ -775,6 +823,8 @@ def cmd_done(a):
         print("Finished. Tell the user:")
         for g in b.unchecked() + b.changes():
             print(f"- {g}")
+        for p in b.db.execute("SELECT * FROM posts WHERE kind = 'bye' ORDER BY seq"):
+            print(f"- @{p['author']} said more after its findings passed (#{p['seq']}). Nobody checked that part.")
         for v in b.db.execute("SELECT * FROM verdicts WHERE accepted IS NOT NULL"):
             print(f"- You accepted a problem in @{v['worker']}'s work. Problem: see #{v['problem']}. Your reason: {v['accepted']}")
         before, now = json.loads((HERE / "before.json").read_text(encoding="utf-8")), scan(b.root)

@@ -1,5 +1,8 @@
 # OpenCode
 
+- Sub-agents nest two deep by default since 2.6.0 (`experimental.subagent_depth`).
+  Before that, one.
+
 ## Swarm
 
 Start members with its sub-agent tool, then run `BOARD wait --as lead` yourself, again
