@@ -3,11 +3,26 @@
 Updated 2026-12-26. All four modes are in, with a router, reduced forms and one host file
 per host.
 
-**Orchestrator and Bot have not been run from Vesp by any model, and neither has the new
-router.** Run today: the automated tests (81, Linux), and `claude plugin validate` plus a
-plugin install into an empty home with Claude Code 2.1.358. The Hermes picker plugin's
-record from before the move is in its README; here only its stubbed tests have run. The
-standalone Bot's runs are in [tdotlab/bot](https://github.com/tdotlab/bot).
+Run today besides the sections below: the automated tests (81, Linux), and
+`claude plugin validate` plus a plugin install into an empty home with Claude Code 2.1.358.
+The Hermes picker plugin's record from before the move is in its README; here only its
+stubbed tests have run. The standalone Bot's runs are in
+[tdotlab/bot](https://github.com/tdotlab/bot).
+
+## Router, Orchestrator and Bot
+
+2026-12-26, `9deb2e9`, Hermes `fa0f875` in a Linux cloud container, one-shot, with
+`nvidia/nemotron-3.5-super-vl:free` for the lead and every sub-agent.
+
+| What | Result |
+| --- | --- |
+| Router, five requests, dry | Each picked the expected mode and form, and read that mode file and the Hermes notes |
+| Orchestrator, a small function with tests | One builder. The planner read the files back but took the builder's test output without rerunning it. 5 tests pass when rerun |
+| Bot, Relay form, a function and its tests | Said why it was Relay, two sub-agents, a file each, and the lead ran the tests itself. 6 tests pass when rerun. A first `delegate_task` call with `tasks` as a string started nothing |
+
+The wording about rerunning checks, about one-shot Relay bots and about `tasks` and
+Freebuff was changed afterwards and no model has run it. Bot's Full form has not been run
+from Vesp.
 
 ## Run as Vesp
 
@@ -88,8 +103,6 @@ search batches, before rechecking its "not found" cells. It said those were unch
 The research itself wasn't verified. The notes about that limit were added afterwards
 and have not been run.
 
-There are 74 automated tests.
-
 ## Teamwork as Vesp
 
 2026-12-26, Hermes (`fa0f875`) on Linux with free OpenRouter models. The job was a
@@ -121,8 +134,8 @@ runs are in tdotlab/teamwork.
 
 ## Not tested
 
-Bot sections of the host files, from Vesp. Any chat app except the Meta AI report above.
-ChatGPT. More than two workers in Claude Code, a race, a long run, replacing a dead
+Bot's Full form and the Bot sections of the host files other than Hermes. Any chat app
+except the Meta AI report above. ChatGPT. More than two workers in Claude Code, a race, a long run, replacing a dead
 member with a real model, changing models, and what a model does with a changed-file
 warning or a pass that no longer holds.
 
