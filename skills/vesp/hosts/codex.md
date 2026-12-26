@@ -1,15 +1,90 @@
 # Codex
 
-- Start members with `spawn_agent`, the prompt as its message. If it has
-  `fork_turns`, pass `"none"`; if it has `fork_context`, leave it off. Members only
-  need the prompt.
+The model you run on decides which sub-agent system you get. Look at the parameters of
+your `spawn_agent` tool:
+
+- **It has `fork_turns`:** sub-agents can start their own. Pass `fork_turns: "none"`
+  every time. The default, `all`, hands over your whole conversation.
+- **It has `fork_context`:** one level, unless `agents.max_depth` in the config is 2 or
+  more. Leave `fork_context` off, for the same reason.
+
+The default may allow only three sub-agents to work at once. If a start is refused for
+being at the limit, wait and retry, or use fewer.
+`agents.max_concurrent_threads_per_session` raises it, but leave that to the user.
+Sub-agents get the session's sandbox and approval settings, and an action that needs an
+approval nobody can give fails.
+
+## Swarm
+
+- Start members with the prompt as the message. They only need the prompt.
 - Then run `BOARD wait --as lead` yourself, again and again, until the job is done.
 - The sandbox must let you write in the project folder. If `new` is refused, tell the
-  user that allowing it gets them the board, and carry on in the Relay form
-  meanwhile.
-- Three sub-agents at once may be the limit. If a start is refused for that, use
-  fewer.
-- On Windows, folders that Python's `tempfile` makes inside the sandbox can't be
-  opened or deleted afterwards. If a worker needs temporary files, put this in its
-  brief: "Make temporary folders with `os.mkdir` inside the project, not `tempfile`,
-  and delete them."
+  user that allowing it gets them the board, and carry on in the Relay form meanwhile.
+- On Windows, folders that Python's `tempfile` makes inside the sandbox can't be opened
+  or deleted afterwards. If a worker needs temporary files, put this in its brief:
+  "Make temporary folders with `os.mkdir` inside the project, not `tempfile`, and
+  delete them."
+
+## Teamwork
+
+- **Managed** with `fork_turns`, otherwise **flat** unless the depth is 2 or more.
+- **Models:** pass `model` and `reasoning_effort` when you start each agent, if the
+  tool shows them. Otherwise everything uses the parent's, or
+  `agents.default_subagent_model` and `agents.default_subagent_reasoning_effort`.
+- A manager counts against the three places. Start checkers one or two at a time; a
+  refused start is not a failed check.
+- A manager calls `wait_agent` until every agent it started has finished. A timeout
+  only means nothing has arrived yet.
+- **Sentinel:** with `fork_turns`, all three, but a separate one and its manager use two
+  of the three places, so suggest this session instead.
+- **Progress:** with `fork_turns`, `send_message` to the main thread, if the manager can
+  see its name. It doesn't wake an idle session, so the line may only show at the next
+  turn. Otherwise use the file.
+
+## Bot
+
+Real tasks and the sub-agent fallback have been run in the terminal,
+0.173.0-alpha.4.1. The desktop app has not; its notes come from version 26.1123.
+
+The tools are `create_thread`, `send_message_to_thread`, `read_thread`, `wait_threads`,
+`list_threads` and `set_thread_title`. They may not be loaded: search your tools for
+them first. Codex says to use `create_thread` only when the user asks for new tasks.
+Running Bot is that request, so don't use sub-agents instead.
+
+- **Desktop app:** the tools are built in, and each bot is a chat in the sidebar.
+- **Terminal:** you have `create_thread` and `send_message_to_thread` only when Codex
+  runs through its own shared background server. `--no-daemon`, `--remote` and any `-c`
+  option turn them off. Having the others but not these two means you don't. The user
+  opens a bot with `codex agents`.
+- **Brief:** the terminal allows 1,000 bytes, so don't paste the whole brief or write a
+  file. Send this instead, filled in, with full paths. The last paragraph must stay as
+  it is:
+
+  ```
+  You are <name>, a bot. The lead is task <your id>.
+  Job: <what to make, and the check that proves it>
+  You own: <files>. Edit nothing else.
+  Team: <name>, find its id with list_threads by title, owns <files>. <Who sends what to whom.>
+
+  Before anything else, read the code block under "## The brief" in <full path of the Bot process file>. Everything in it from "Messages:" down is your rules. Ignore the rest of that file: you are not the lead. Send messages with send_message_to_thread. Send the lead your report before you end as DONE or STUCK.
+  ```
+- **Addresses** are thread ids. `create_thread` gives you the bot's. A bot finds yours
+  in the `source_thread_id` of its first message, and the others with `list_threads`,
+  by title.
+- **Model:** pass `model` only if the user named one. Otherwise bots use yours.
+- **Reports:** nothing shows that you are told when a bot stops. After telling the user
+  who is doing what, call `wait_threads` with all the bots, two minutes at most per
+  call, until they are done. It returns early if the user types to you. Also add to
+  every brief: "Before you end a turn as DONE or STUCK, send your report to the lead
+  with `send_message_to_thread`."
+- **Checking what the user typed in a bot:** in the terminal you can't. `read_thread`
+  shows only the last message of each turn, not the user's. Ask the user once, quoting
+  the words. In the app it hasn't been checked.
+- Sending a message or starting a task can need approval. If it is refused, tell the
+  user.
+- **Without those tools,** use sub-agents and say so first. Start them with
+  `fork_turns: "none"`, or each one takes itself for the lead. `followup_task` wakes an
+  idle one and `send_message` doesn't. The user can open them in the app, or with
+  `/subagents` in the terminal. **You are not woken when they finish.** After telling
+  the user who is doing what, don't end your turn: call `wait_agent` until all have
+  reported, then check their work.

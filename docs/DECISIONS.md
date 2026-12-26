@@ -7,6 +7,16 @@ hard limit is that a self-check is never called independent. (2026-12-26)
 **One skill in one folder.** A chat app that takes a single upload gets everything,
 and a run reads only the router, one mode and one host file. (2026-12-26)
 
+**One file per host, shared by all modes.** Swarm, Teamwork and Bot each had their own
+notes on the same hosts, and they had drifted apart. A run now reads a few sections it
+doesn't need, which is the price of correcting a fact in one place. Two contradictions
+were settled. On Hermes, a background child in a messaging chat can still ask for
+approval after the lead's turn ends
+([Hermes docs](https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation),
+read 2026-12-26). On Muse, assume sub-agents see the conversation: a code word said only
+in the chat was repeated by one on 2026-12-24, after an earlier check had said they
+don't. (2026-12-26)
+
 **Built from the standalone repos, with their history.** A ChatGPT-made bundle of the
 four was looked at and not copied. The two board bugs it had fixed were fixed again
 here, with tests. (2026-12-26)

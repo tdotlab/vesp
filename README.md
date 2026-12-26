@@ -46,7 +46,7 @@ uses none while it sleeps.
 
     skills/vesp/SKILL.md      router: which mode, which form, rules for every form
     skills/vesp/modes/        one file per mode
-    skills/vesp/hosts/        one short file per host
+    skills/vesp/hosts/        one file per host: shared notes, then a section per mode
     skills/vesp/scripts/      board.py, the message board (standard library, Python 3.9+)
 
 ## What the board can't see

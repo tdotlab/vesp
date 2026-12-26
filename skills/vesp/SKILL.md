@@ -37,10 +37,11 @@ true for you:
 Full is the normal case, and Relay and Solo are at the end of the mode file. If you
 aren't sure, try the Full form's first steps and drop a row if they fail.
 
-Also read your host's file in `hosts/`, if there is one: `claude-code`, `codex`,
-`hermes`, `muse`, `antigravity`, `opencode`, `openclaw` or `chat-apps` (the Meta AI
-app, ChatGPT on the web and the like). Tool names change. If they differ from a
-note, trust the tools you have.
+Also read your host's file in `hosts/`: `claude-code`, `codex`, `hermes`, `muse`,
+`antigravity`, `opencode`, `openclaw`, `chat-apps` (the Meta AI app, ChatGPT on the
+web and the like) or `other`. Use the notes at its top and under your mode's name.
+Sections for other modes are not for this run. Tool names change. If they differ from
+a note, trust the tools you have.
 
 ## Rules in every form
 

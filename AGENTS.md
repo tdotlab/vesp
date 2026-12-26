@@ -3,9 +3,11 @@
 - `README.md` covers purpose, install and limits. `docs/STATUS.md` says what has
   been tested, `docs/DECISIONS.md` why it is built this way.
 - `skills/vesp/SKILL.md` is the router and `modes/` the processes. Both stay free of
-  host-specific tool names. Those go in `hosts/`, one short file per host.
+  host-specific tool names. Those go in `hosts/`, one file per host: facts true in
+  every mode at the top, then a `## <Mode>` section for what only that mode does. Say
+  each fact once.
 - Keep it short. A run reads the router, one mode and one host file, often on a small
-  model.
+  model, and pays for the other modes' sections in that file.
 - A weak host gets a reduced form, never a refusal. A check of your own work is never
   called independent.
 - `scripts/board.py` is the board. One file, standard library only, Python 3.9+,

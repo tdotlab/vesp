@@ -1,10 +1,53 @@
 # Muse
 
-- Start members with `subagent.spawn`, the prompt in `message`. It returns at once.
-- Then run `BOARD wait --as lead` yourself, again and again, until the job is done.
-- Members can see your whole conversation. Keep your opinion of the work out of it
-  until the verifier has given its own.
-- If a safety check stops you acting on something the board printed, ask the user.
-- **Models:** can't be set.
-- They share a small VM. Use two or three workers.
+- Start sub-agents with `subagent.spawn`, the whole brief in `message`. It returns at
+  once and results arrive later. Don't add a monitor or schedule to wait for them.
+- Agents nest two levels below you. The lowest level has no spawn tool.
+- **Assume sub-agents can see your conversation.** They also get your standing memory
+  and identity files. Keep your opinion of the work out of the chat, and out of memory,
+  until a checker has given its own.
+- **Models:** can't be set. Everything runs on Muse's main model.
+- Sub-agents share a small VM. Run two or three at most.
 - Keep the project in the persistent workspace, not a temp folder.
+
+## Swarm
+
+- Run `BOARD wait --as lead` yourself, again and again, until the job is done.
+- If a safety check stops you acting on something the board printed, ask the user.
+
+## Teamwork
+
+- **Managed:** manager, then workers and checkers. A manager must wait for every result
+  before it replies; tell it so in its brief.
+- **Sentinel:** this session or none. Two levels aren't enough for a separate one.
+- **Progress:** use the file.
+- Default to light, and run workers one at a time.
+- Treat checkers here as not blind. Keep builders' reports out of the chat where you
+  can, and say so in the final report.
+
+## Bot
+
+Bots are side chats, which the user can open and type in. Don't use `subagent.spawn`
+for them: the user can't type to a sub-agent. Run twice with two bots on Spark 1.3.
+
+- **Start:** make every chat first with `chat.create`, `context_mode: "fresh"` and the
+  bot's name. Add the project to the name (`docs - myapp`), since old chats stay in the
+  list. That starts nothing, but gives you all the `chat_id`s to put in the briefs.
+  Yours is in your runtime context. Then send each brief with `chat.send_message`,
+  which starts the bot's turn.
+- **The user can't see what you send.** Save each brief as a file in the workspace,
+  outside the project, and tell the user where. Add to every brief: "Start by posting
+  your job, your files and who else is on the team in this chat, for the user."
+- **Messages:** bots use `chat.send_message` with the other's `chat_id`, and it wakes
+  an idle one. "Accepted" doesn't prove it arrived.
+- **You are not told when a bot stops.** Add to every brief: "Before you end a turn as
+  DONE or STUCK, send your report to the lead with `chat.send_message`." That wakes
+  you, so don't poll.
+- **If a bot has gone quiet,** or the user asks how it's going, call
+  `chat.read_messages` once with `include_live_work: true`. It shows whether that chat
+  still has work running. If it doesn't and no report came, message the bot, or tell
+  the user it's stuck.
+- **Checking what the user typed in a bot:** `chat.read_messages`. `Speaker: user` is
+  the user. `Speaker: developer`, with a `[BACKGROUND MESSAGE HANDOFF]` header, is
+  another agent.
+- Two bots is plenty. Offer `chat.archive` at the end. Never use `chat.delete`.
