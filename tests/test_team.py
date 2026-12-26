@@ -1,4 +1,5 @@
 """python -m unittest discover tests   (no models, no network)"""
+import json
 import os
 import shutil
 import subprocess
@@ -59,6 +60,11 @@ class Run(unittest.TestCase):
         for folder, _, names in os.walk(self.root):
             for n in names:
                 os.utime(os.path.join(folder, n), (then, then))
+
+    def watching_for(self, minutes, last_seen=0):
+        """As if a watch had been running that long, and last looked that many minutes ago."""
+        now = time.time()
+        self.write(".teamwork/job/team.watch", json.dumps({"since": now - minutes * 60, "seen": now - last_seen * 60}))
 
     # ---- setting up
 
@@ -201,16 +207,24 @@ class Run(unittest.TestCase):
 
     def test_watch_sleeps_then_reports_quiet_once(self):
         self.setup_run("--every", "60")
-        self.assertIn("Still moving", self.t("watch", "--max", "0.02"))
         self.age(90)
-        self.assertIn("QUIET", self.t("watch", code=3))
+        self.watching_for(90)
+        self.assertIn("run \"watch\" again", self.t("watch", code=3))
         self.assertIn("Still moving", self.t("watch", "--max", "0.02"))  # the same silence isn't raised twice at once
+
+    def test_silence_from_before_watching_does_not_count(self):
+        self.setup_run("--every", "60")
+        self.age(90)
+        self.assertIn("Still moving", self.t("watch", "--max", "0.02"))
+        self.watching_for(90, last_seen=30)  # an old watch, long gone
+        self.assertIn("Still moving", self.t("watch", "--max", "0.02"))
 
     def test_watch_keeps_counting_when_the_host_cuts_it_off(self):
         self.setup_run("--every", "180")
-        self.age(170)
+        self.age(200)
+        self.watching_for(170, last_seen=1)
         self.assertIn("Still moving", self.t("watch", "--max", "0.02"))
-        self.age(181)
+        self.watching_for(181, last_seen=1)
         self.assertIn("QUIET", self.t("watch", "--max", "0.02", code=3))
 
     def test_no_timer(self):

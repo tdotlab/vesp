@@ -1,7 +1,7 @@
 # Status
 
-Updated 2026-12-26. Swarm is in, with a router and reduced forms, and the host notes
-of Swarm, Teamwork and Bot are merged into one file per host. The Teamwork, Bot and
+Updated 2026-12-26. Swarm and Teamwork are in, with a router and reduced forms, and the
+host notes of Swarm, Teamwork and Bot are merged into one file per host. The Bot and
 Orchestrator processes haven't moved.
 
 ## Run as Vesp
@@ -76,22 +76,43 @@ line does no harm, not that it helps.
 
 The script-free zip has automated tests only. Gemini Chat hasn't been given it.
 
-There are 54 automated tests.
+There are 74 automated tests.
 
-## Left for when Teamwork moves in
+## Teamwork as Vesp
 
-Its host file opened with process rather than host facts, which belongs in the mode
-file: a lead that can't tell whether sub-agents nest starts managed and the manager
-answers `NO-NESTING` if it can't, what "Sentinel" and "Progress" refer to, and the
-`progress.md` fallback.
+2026-12-26, Hermes (`fa0f875`) on Linux with free OpenRouter models. The job was a
+two-milestone resume with a planted fault: an export function that quoted commas but not
+quote marks or newlines, a test that passed anyway, and a progress note saying it was
+done. One run each.
+
+| Lead and every sub-agent | How it went |
+| --- | --- |
+| Nemotron 3.5 Lightning, `-s vesp` | The flag didn't put the skill in front of the model. It worked the steps out from `team.py` and wrote its own PASS |
+| Nemotron 3.5 Lightning, `/vesp` | Skill loaded. Started no agents, did the work itself, wrote PASS files and was told the milestone passed |
+| GLM 5.3 | Rate limited, nothing ran |
+| Nemotron 3.5 Super VL, flat | A fresh checker failed the planted fault, a worker fixed it, a new checker passed it, then the second milestone and final audit. 7 sub-agents, about 13 minutes. The lead wrote no verdict |
+| Nemotron 3.5 Super VL, layered | Sentinel, a manager per milestone, workers and checkers, final auditor. Both milestones failed once, then passed. 10 sub-agents, about 29 minutes. Only checkers wrote verdicts, and the Sentinel made no calls while a manager worked |
+
+The layered run used about a fifth more input tokens than the flat one and twice the
+output, on a job too small to need layers.
+
+In the layered run the timer raised its alarm 46 seconds after starting, because it
+counted silence from before, and the Sentinel didn't start it again. A manager also set
+aside its own checker's note that the next milestone was unchecked. The timer, the text
+about restarting it, the checker's text and the Hermes depth check were changed
+afterwards. Only the automated tests have covered those changes.
+
+Not run: the question rounds and brief approval (both runs resumed an approved brief),
+full crew, no checking, a dead manager, the Hermes profile staffing, Teamwork in the
+script-free zip, and Teamwork from Vesp on any other host. The standalone Teamwork's
+runs are in tdotlab/teamwork.
 
 ## Not tested
 
-Teamwork and Bot sections of the host files, from Vesp. Any chat app except the Meta AI
-report above. ChatGPT. More than two workers in Claude Code, a race, a long
-run, replacing a dead member with a real model, picking up a run in a new session,
-changing models, and what a model does with a changed-file warning or a pass that no
-longer holds.
+Bot sections of the host files, from Vesp. Any chat app except the Meta AI report above.
+ChatGPT. More than two workers in Claude Code, a race, a long run, replacing a dead
+member with a real model, changing models, and what a model does with a changed-file
+warning or a pass that no longer holds.
 
 ## Run as the standalone Swarm, before the move
 

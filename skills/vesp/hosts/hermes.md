@@ -36,8 +36,8 @@
 ## Teamwork
 
 - In a chat, end your turn after delegating.
-- **Flat** by default. **Managed** if the depth is 2 or more; tell the user the setting
-  exists if the job is long.
+- `hermes config get delegation.max_spawn_depth` shows the depth. **Managed** if it is 2
+  or more, otherwise **flat**; tell the user the setting exists if the job is long.
 - **Sentinel:** none at depth 1, this session at 2, any of the three at 3 or more.
 - **Timer:** run `TEAM watch` as a background terminal command with
   `notify_on_complete`, then end your turn. A one-shot or cron run can't be woken, so it

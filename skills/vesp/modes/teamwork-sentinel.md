@@ -44,6 +44,10 @@ On `QUIET`:
    a second one, because two would write over each other: tell the user.
 3. A second dead or stuck manager on the same milestone: stop and tell the user.
 
+Unless you stopped the run, start `TEAM watch` again each time it returns. To stop it,
+use the handle or process id you got when you started it, never a name, which would
+match another run's watch too.
+
 The script sees files change, not who changed them, so a loop that keeps writing looks
 alive and the user's own edits count too.
 

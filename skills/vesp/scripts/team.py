@@ -436,18 +436,27 @@ def cmd_watch(a):
         print("The run is finished." if run["status"] == "done" else f"Still moving: {what} changed {idle} minutes ago.")
         return
     end = time.time() + a.max * 60 if a.max else None
-    fired = HERE / "team.watch"  # when the last alarm went off, so one silence doesn't raise it twice at once
+    # Silence counts from when watching began, not before. A watch started again soon after one was
+    # cut off, or after its own alarm, is the same watch.
+    memo = HERE / "team.watch"
+    try:
+        seen = json.loads(read(memo))
+        since = seen["since"] if time.time() - seen["seen"] < 600 else time.time()
+    except (ValueError, KeyError, TypeError):
+        since = time.time()
     while True:
         if load()["status"] == "done":
             print("The run is finished.")
             return
         when, what = last_change(run)
-        idle = time.time() - max(when, fired.stat().st_mtime if fired.exists() else 0)
+        idle = time.time() - max(when, since)
         if idle >= quiet:
-            fired.write_text("", encoding="utf-8")
+            since = time.time()
             print(f"QUIET: nothing in the project or the run folder has changed for {int(idle / 60)} minutes (last: {what}). "
-                  "Check whether the manager is still running.")
+                  'Check whether the manager is still running, then run "watch" again.')
+            memo.write_text(json.dumps({"since": since, "seen": since}), encoding="utf-8")
             sys.exit(3)
+        memo.write_text(json.dumps({"since": since, "seen": time.time()}), encoding="utf-8")
         if end and time.time() >= end:
             print(f'Still moving: {what} changed {int((time.time() - when) / 60)} minutes ago. Run "watch" again.')
             return
