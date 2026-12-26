@@ -14,7 +14,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parent.parent / "skills/swarm/scripts/board.py"
+SCRIPT = Path(__file__).resolve().parent.parent / "skills/vesp/scripts/board.py"
 spec = importlib.util.spec_from_file_location("board", SCRIPT)
 board = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(board)
