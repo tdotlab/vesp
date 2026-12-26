@@ -13,9 +13,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 SKILL = REPO / "skills/vesp"
 NOTE = """
-**This copy has no scripts** (`board.py`, `team.py`), for hosts that refuse them. There
-is no Full form: use Relay or Solo. Where a note mentions the board or its commands,
-that part doesn't apply.
+**This copy has no scripts** (`board.py`, `team.py`), for hosts that refuse them. Swarm
+and Teamwork have no Full form here: use Relay or Solo. Orchestrator and Bot need no
+scripts. Where a note mentions the board or its commands, that part doesn't apply.
 """
 SWARM_INTRO = """# Swarm mode
 

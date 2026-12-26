@@ -1,15 +1,24 @@
 # Vesp
 
 One skill that splits a job between agents and takes whatever form your host allows.
-It replaces the separate [Swarm](https://github.com/tdotlab/swarm),
-[Teamwork](https://github.com/tdotlab/teamwork), [Bot](https://github.com/tdotlab/bot)
-and Orchestrator, one at a time. **So far Swarm and Teamwork have moved in.**
+It puts [Swarm](https://github.com/tdotlab/swarm),
+[Teamwork](https://github.com/tdotlab/teamwork), [Bot](https://github.com/tdotlab/bot) and
+[Orchestrator](https://github.com/tdotlab/orchestrator) in one place.
 
-The job picks the mode. The host picks the form:
+The job picks the mode:
+
+| Mode | For |
+| --- | --- |
+| Orchestrator | One multi-step job: one model plans and reviews, another builds |
+| Swarm | Several pieces at once, on one shared board with a verifier |
+| Bot | A few agents you can open, read and steer one by one |
+| Teamwork | A long job you agree first and walk away from, with independent checkers |
+
+The host picks the form:
 
 | Your agent has | What Vesp does |
 | --- | --- |
-| Sub-agents that share your files and can run Python | **Full.** Swarm members talk on one shared board with a verifier; Teamwork checkers report to a script that tracks what was checked |
+| Sub-agents that share your files and can run Python | **Full.** Swarm members talk on one shared board with a verifier; Teamwork checkers report to a script that tracks what was checked. Orchestrator needs no Python. Bot's Full form needs agents you can open and type to |
 | Sub-agents, but no shared files or no Python | **Relay.** The lead passes the messages itself |
 | No sub-agents | **Solo.** One agent does the pieces in order, then checks its own work and says so |
 
@@ -17,7 +26,15 @@ A weak host never gets a refusal. It gets the reduced form, told to you in one l
 
 ## Install
 
-Claude Code, Codex, OpenCode and [others](https://github.com/vercel-labs/skills):
+Claude Code, as a plugin:
+
+```sh
+claude plugin marketplace add tdotlab/vesp
+claude plugin install vesp@tdotlab
+```
+
+Codex, OpenCode and [others](https://github.com/vercel-labs/skills), or Claude Code without
+the plugin:
 
 ```sh
 npx skills add tdotlab/vesp -g
@@ -37,7 +54,8 @@ Hermes: clone this repo and add the full path of its `skills` folder to
 `skills.external_dirs` in `~/.hermes/config.yaml`. Hermes may rewrite installed
 skills by itself, so point it at a copy you don't mind losing.
 
-If the standalone `swarm` skill is also installed, both answer to "swarm". Keep one.
+If the standalone `swarm`, `teamwork` or `bot` skills are also installed, both answer to
+the same word. Keep one.
 
 ## Use
 
@@ -49,6 +67,27 @@ the board live with `python .swarm/<name>/board.py show --follow`. The run stays
 
 It uses many more tokens than one agent. Members sleep in a waiting command, which
 uses none while it sleeps.
+
+## Orchestrator
+
+    /vesp orchestrator: move the settings page to the new form components
+
+Your session plans and reviews, and a sub-agent builds, on a cheaper model where the host
+lets you choose. The plan carries your words, the checks to run and when to stop and ask.
+The planner reads the changes itself, sends them back if they fall short, and stops after
+three failed reviews. Where no sub-agent is possible, one agent does the three steps in
+order.
+
+Hermes users can also have it as an entry in the model picker, with no skill: see the
+[prototype plugin](extras/hermes-orchestrator/README.md).
+
+## Bot
+
+    /vesp bot: one on the API, one on the docs. The docs bot needs the final routes.
+
+Up to three real sessions you can open and type to. Your session leads: it gives each its
+own files, passes news between them and checks their work. Where the host only has hidden
+sub-agents, you talk to them through the lead, and it says so.
 
 ## Teamwork
 
@@ -78,6 +117,8 @@ Watch a run with `python .teamwork/<name>/team.py show --follow`.
     skills/vesp/scripts/      board.py, Swarm's board, and team.py, Teamwork's gate script
                               (standard library, Python 3.9+)
     tools/noscript.py         zips the skill without the board, for hosts that refuse scripts
+    extras/                   the Hermes model-picker plugin for Orchestrator
+    .claude-plugin/, plugin.json   plugin manifests
 
 ## What the board can't see
 
@@ -123,5 +164,5 @@ so your own edits, or a loop that keeps writing, look like progress.
 
     python -m unittest discover tests
 
-No models and no network. They cover the two scripts, not how well any model follows
-the skill. What has been run with real agents is in [docs/STATUS.md](docs/STATUS.md).
+No models and no network. They cover the two scripts, the script-free build and the Hermes
+plugin's routing, not how well any model follows the skill. What has been run with real agents is in [docs/STATUS.md](docs/STATUS.md).

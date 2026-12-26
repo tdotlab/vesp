@@ -1,8 +1,13 @@
 # Status
 
-Updated 2026-12-26. Swarm and Teamwork are in, with a router and reduced forms, and the
-host notes of Swarm, Teamwork and Bot are merged into one file per host. The Bot and
-Orchestrator processes haven't moved.
+Updated 2026-12-26. All four modes are in, with a router, reduced forms and one host file
+per host.
+
+**Orchestrator and Bot have not been run from Vesp by any model, and neither has the new
+router.** Run today: the automated tests (81, Linux), and `claude plugin validate` plus a
+plugin install into an empty home with Claude Code 2.1.358. The Hermes picker plugin's
+record from before the move is in its README; here only its stubbed tests have run. The
+standalone Bot's runs are in [tdotlab/bot](https://github.com/tdotlab/bot).
 
 ## Run as Vesp
 

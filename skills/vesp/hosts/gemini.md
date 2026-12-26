@@ -24,6 +24,14 @@ two of each on 2026-12-26, as the app reported them. Trust your tools over them.
 - Agent: the lead has no shell, so use the Relay form.
 - Chat: there is no board. Use Relay if you have sub-agents, otherwise Solo.
 
+## Orchestrator
+
+The implementer and each fix take one of the 10.
+
+## Bot
+
+No way for the user to open a sub-agent has been seen: use the Relay form.
+
 ## Teamwork
 
 - **Flat:** a sub-agent can't start its own, so there is no manager or Sentinel.

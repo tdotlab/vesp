@@ -33,6 +33,15 @@
   the same batch as the workers. With only two sub-agents in total, tell the user a
   swarm belongs in a chat.
 
+## Orchestrator
+
+- With no choice of model per task, both roles run on what the config says. Don't edit
+  it; say what each will run on.
+- `delegate_task` with `action: "continue"` sends a fix to the same implementer, outside
+  one-shot runs.
+- To have Orchestrator as an entry in the model picker, with no skill, there is a
+  prototype plugin in this repo's `extras/hermes-orchestrator/`.
+
 ## Teamwork
 
 - In a chat, end your turn after delegating.
@@ -130,7 +139,7 @@ lead: a small one dropped the brief and reported a wrong README as finished.
   Job: <what to make, and the check that proves it>
   You own: <files>. Edit nothing else.
 
-  Before anything else, read the code block under "## The brief" in <full path of the Bot process file>. Everything in it from "Messages:" down is your rules, except as below. Ignore the rest of that file: you are not the lead.
+  Before anything else, read the code block under "## The brief" in <full path of modes/bot.md>. Everything in it from "Messages:" down is your rules, except as below. Ignore the rest of that file: you are not the lead.
 
   Don't message anyone when you finish or get stuck. End your turn with your report; it reaches the lead by itself. If the user types a request to you that needs a file you don't own, or something the program doesn't do yet, don't do it: send the lead their exact words with message_agent, then tell the user: I passed it on. Now write "go ahead" in the lead's chat, because Hermes won't let the lead start on it before that.
   ```

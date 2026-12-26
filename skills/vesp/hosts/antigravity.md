@@ -7,6 +7,9 @@
 - Terminal 1.6.4, by one run's own report, waits at most 10 seconds on a foreground
   command. Don't sit waiting on one, `BOARD wait` or `TEAM watch` included: end your turn
   where results will wake you, or check again.
+- **Models:** a sub-agent definition can use `inherit`, `flash` or `pro`. Offer those if
+  your tools let you set them; otherwise everything inherits. Effort can't be set per
+  agent.
 
 ## Swarm
 
@@ -14,12 +17,14 @@ Antigravity has its own `/swarm`, which this mode copies, so suggest that. Vesp'
 there too: start members with its sub-agent tool, then run `BOARD wait --as lead`
 yourself, again and again.
 
+## Orchestrator
+
+`send_message`, with the id `invoke_subagent` gave you, sends a fix to the same
+implementer.
+
 ## Teamwork
 
 - **Managed.** Use the ordinary sub-agent tool. Don't start its built-in `/teamwork`.
-- **Models:** a sub-agent definition can use `inherit`, `flash` or `pro`. Offer those if
-  your tools let you set them; otherwise everything inherits. Effort can't be set per
-  agent.
 - **Sentinel:** all three choices. A manager must have every result before it replies.
 - **Timer:** use the `schedule` tool: a recurring one at the chosen interval, whose
   prompt is to run `TEAM watch --once`. Cancel it when the run ends. It lasts only while

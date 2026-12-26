@@ -8,6 +8,8 @@
   each fact once.
 - Keep it short. A run reads the router, one mode and one host file, often on a small
   model, and pays for the other modes' sections in that file.
+- Codex and Hermes notes point bots at the code block under "## The brief" in
+  `modes/bot.md`. Keep that heading.
 - A weak host gets a reduced form, never a refusal. A check of your own work is never
   called independent.
 - `tools/noscript.py` builds the copy without the board. In a mode file, what only the
