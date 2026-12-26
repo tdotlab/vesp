@@ -51,7 +51,32 @@ Fixed since: research can be checked on the board, the Meta AI app is sent strai
 Relay with 16 members, and the Muse notes warn about clicks and checkers that can see
 the conversation. Neither host has run the fixed version.
 
-The board has 48 automated tests.
+### Gemini app and Antigravity, and the fixes after them
+
+All on 2026-12-26, research jobs, on `2510495` or `2450dcb`, each the run's own account
+unless said otherwise.
+
+| Host | What happened |
+| --- | --- |
+| Gemini Chat | Refused to load the skill because it holds a script |
+| Gemini Task | Full form with a working board. 10 sub-agents per user turn: all went on research, so the check was a self-check. `status <name>` and notes after `ended` and `drop` failed |
+| Gemini Agent | Relay form, no shell. Same cap, same self-check |
+| Antigravity CLI 1.6.4 | Full form, checked on disk. A separate checker failed five reports and passed them after fixes |
+| Antigravity cloud | Full form. The checker passed a "not found" that the official docs answer |
+
+Fixed since: the lead saves the checker's start under such a cap, the board takes those
+arguments, `gemini` has a host file, there is a script-free zip, and a checker has to
+search for itself before passing a "not found". None of the Gemini app or Antigravity
+has run the fixed version, and no run has tried the new cap rule.
+
+One Claude Code check of the last one, Haiku 5.5: a checker was given a planted report
+with a wrong "not found" over three small files. It caught it and said what it had
+searched. A second checker on the old board text caught it too, so this shows the new
+line does no harm, not that it helps.
+
+The script-free zip has automated tests only. Gemini Chat hasn't been given it.
+
+There are 54 automated tests.
 
 ## Left for when Teamwork moves in
 

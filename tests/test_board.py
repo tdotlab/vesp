@@ -473,6 +473,24 @@ class Run(unittest.TestCase):
         self.b("leave", "--as", "judge", "@lead bye")
         self.assertNotIn("findings", self.b("done", "ok"))
 
+    def test_verifier_must_search_for_a_not_found(self):
+        self.research()
+        self.assertIn('Pass a "not found" only after searching', self.b("join", "--as", "judge"))
+
+    def test_status_takes_the_run_or_a_member_name(self):
+        self.b("add", "scout", "Find where a is set")
+        for name in ("job", "@scout"):
+            self.assertIn("@scout", self.b("status", name))
+        self.assertIn('Run "status" on its own', self.b("status", "other-run", ok=False))
+
+    def test_a_note_after_ended_or_drop_is_kept(self):
+        self.b("add", "scout", "Find where a is set")
+        self.b("join", "--as", "scout")
+        self.b("ended", "scout", "ran", "out", "of", "turns")
+        self.assertIn("@scout ended: ran out of turns", self.b("show"))
+        self.b("drop", "scout", "going in circles")
+        self.assertIn("@scout dropped: going in circles", self.b("show"))
+
     def test_done_lists_research_nobody_checked(self):
         self.b("add", "scout", "Find where a is set")
         self.b("join", "--as", "scout")

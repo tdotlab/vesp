@@ -57,7 +57,10 @@ Start the verifier after the workers.
   member writing where it shouldn't. If a file is needed by two pieces, give it to
   one of them.
 - If your host runs fewer sub-agents at once than you have members, start them in
-  waves and keep a slot for the verifier.
+  waves and keep a slot for the verifier. If it also caps how many you can start in
+  all, such as per user turn, count before you start: save one for each verifier and
+  two for a fix and its check, and split the pieces among what is left. Give a worker
+  two pieces before you spend the verifier's start.
 - Stay lean. Eight unrelated files can be eight workers. A change that all hangs on
   one function is one worker, and then a swarm is the wrong tool: say so.
 - Add a verifier when anyone changes files, or when others will rely on what someone
@@ -133,15 +136,16 @@ isn't.
 
 If the user wants more, add members or post to the same board, and carry on.
 
+The run stays in `.swarm/<name>/` in the project, which Git ignores. To pick up a
+run in a new session, use `status` and `show` there, then `ended` for every member
+not listed as `new` or `left`.
+
 ## Limits
 
 - Eight members at once, you included. Only the user can raise it (`new --limit`).
 - Everyone runs on your model unless the user asks for another.
 - The host's permission rules apply to everyone. If a command is refused, tell the
   user the exact command. Don't work around it.
-- The run stays in `.swarm/<name>/` in the project, which Git ignores. To pick up a
-  run in a new session, use `status` and `show` there, then `ended` for every member
-  not listed as `new` or `left`.
 
 ## Relay: sub-agents, but no board
 
@@ -156,7 +160,8 @@ Run it the same way, with yourself as the board.
 - Pass on only what another member needs.
 - Give the verifier the request, the briefs and the work itself. A worker's report
   says where to look; it isn't proof. For research the report is the work, so have the
-  verifier open the sources.
+  verifier open the sources. It passes a "not found" only after searching for it
+  itself, beyond the pages the worker cites, and says where it looked.
 - Send a failure, with the current files, to a new worker. A fix isn't done until a
   verifier has checked it, so start one on it before you report.
 - Nothing here notices an overwrite or an out-of-date pass. If a file changes after
@@ -168,7 +173,8 @@ Run it the same way, with yourself as the board.
 - Do the pieces one at a time, finishing each before the next.
 - Then check as a verifier would, as a separate step. Go back to the words of the
   request, not your memory of what you made. Run it and try bad input if you can run
-  code; if you can't, say you checked by reading only.
+  code; if you can't, say you checked by reading only. Search somewhere new before
+  you keep a "not found".
 - Fix what fails and check again. After a third failed round, stop and tell the
   user.
 - Report it as a self-check, never as verified.

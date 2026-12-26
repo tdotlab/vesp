@@ -499,6 +499,7 @@ def cmd_join(a):
         if m["role"] == "verifier":
             readers = [w for w in b.checked_by(m) if not json.loads(w["owns"])]
             research = ("\n- For a worker that owns no files, its report is the work. Open the sources yourself, and say which claims you checked."
+                        ' Pass a "not found" only after searching for it yourself, beyond the pages it cites, and say where you looked.'
                         if readers else "")
             role = VERIFIER.format(checks=", ".join("@" + c for c in checks) + "'s work" if checks else "every worker's work",
                                    research=research, **fill)
@@ -751,12 +752,20 @@ def lead_notes(b, brief=False):
         print(u)
 
 
+def note_why(b, m, what, words):
+    """The lead's reason, kept on the board. It asks nothing of anyone."""
+    why = clean(" ".join(words)).strip()
+    if why:
+        b.post("lead", f"@{m['name']} {what}: {why}", [], "note")
+
+
 def cmd_ended(a):
     with Board() as b:
         m = b.member(a.name)
         b.set(m["name"], state="left", told=time.time())  # first, so a change doesn't name an agent that is gone
         b.look(m["name"])
         b.seal(m["name"], "left")
+        note_why(b, m, "ended", a.why)
         print(f"Noted. @{m['name']} has no agent now. A new one would pick up where it stopped.")
 
 
@@ -805,6 +814,7 @@ def cmd_drop(a):
         b.look(m["name"])
         b.set(m["name"], state="dropped")
         b.seal(m["name"], None)
+        note_why(b, m, "dropped", a.why)
         print(f"@{m['name']} is out and its files are free to claim. If its sub-agent is still running, stop it. What it already changed still needs a check.")
 
 
@@ -840,6 +850,9 @@ def cmd_done(a):
 
 def cmd_status(a):
     with Board() as b:
+        name = a.name.lstrip("@").lower()
+        if name and name != HERE.name and name not in {m["name"] for m in b.members(alive=False)}:
+            raise Refused(f'This board is "{HERE.name}". Run "status" on its own: each run has its own board.py.')
         b.look_all()
         show_status(b)
 
@@ -959,14 +972,18 @@ def main():
     c.add_argument("text", nargs="?", default="", help="why it is fine")
     c.add_argument("--file", help="read the reason from a file, or - for stdin")
     cmd("leave", cmd_leave, "member: post a last word and stop", who=True, text=True)
-    cmd("ended", cmd_ended, "lead: its sub-agent stopped without saying so").add_argument("name")
+    c = cmd("ended", cmd_ended, "lead: its sub-agent stopped without saying so")
+    c.add_argument("name")
+    c.add_argument("why", nargs="*", help="kept on the board")
     cmd("skip", cmd_skip, "lead: a stopped member's unread posts ask nothing of it").add_argument("name")
     c = cmd("claim", cmd_claim, "lead: replace the files a worker owns")
     c.add_argument("name")
     c.add_argument("--owns", required=True)
-    cmd("drop", cmd_drop, "lead: remove a member and free its files").add_argument("name")
+    c = cmd("drop", cmd_drop, "lead: remove a member and free its files")
+    c.add_argument("name")
+    c.add_argument("why", nargs="*", help="kept on the board")
     cmd("done", cmd_done, "lead: finish", text=True)
-    cmd("status", cmd_status, "who is doing what")
+    cmd("status", cmd_status, "who is doing what").add_argument("name", nargs="?", default="")
     c = cmd("show", cmd_show, "print the whole board")
     c.add_argument("--since", type=int, default=0)
     c.add_argument("--only", type=int, metavar="N", help="just post number N")

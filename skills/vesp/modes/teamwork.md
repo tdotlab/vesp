@@ -86,15 +86,21 @@ without questions; record that, and use the defaults.
   starting files in `scratch/`, and say nothing was committed.
 - Run the existing tests once and record the result, so old failures aren't blamed on
   the team.
-- Run the bookkeeping script, `scripts/team.py` in this skill's folder:
 
-  ```
-  python <skill folder>/scripts/team.py new <name> --checks one|full|none --every <minutes, 0 for none> --estimate <agents>
-  ```
+## The gate script
 
-  It prints the command to use from then on, written `TEAM` below. If `python` isn't
-  found, try `python3` or `py`. Tell the user the `TEAM show --follow` command: it
-  lets them watch without costing a token.
+It keeps the paperwork: who was asked to check what, and whether a verdict still counts.
+Run `scripts/team.py` in this skill's folder:
+
+```
+python <skill folder>/scripts/team.py new <name> --checks one|full|none --every <minutes, 0 for none> --estimate <agents>
+```
+
+It prints the command to use from then on, written `TEAM` below. If `python` isn't
+found, try `python3` or `py`. Tell the user the `TEAM show --follow` command: it lets
+them watch without costing a token.
+
+The run folder:
 
 ```
 .teamwork/<name>/

@@ -35,6 +35,14 @@ to. `done` lists findings nobody checked. Fingerprinting the sources was not tri
 board can't know which ones a researcher read. A real run found the gap: every verdict on
 read-only research was refused. (2026-12-26)
 
+**The script-free copy is built, not kept.** `tools/noscript.py` zips the skill without
+`board.py` and without the sections that need it. A second copy in the repo would drift.
+The tests fail if one of those sections is renamed or a board command turns up outside
+them. (2026-12-26)
+
+**"Not found" is a rule for the checker, not something the board enforces.** The board
+could only look for the words, and can't tell a search from a claim of one. (2026-12-26)
+
 **Teamwork checks with one agent by default.** An audit of a real 22-agent run found
 half the tool calls went to checkers. One fresh checker now does the critic's,
 challenger's and auditor's jobs; the three-checker crew is a choice asked at the start,

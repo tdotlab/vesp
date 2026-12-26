@@ -25,6 +25,10 @@ npx skills add tdotlab/vesp -g
 
 A chat app that takes one upload: zip the `skills/vesp` folder and give it that.
 
+A chat app that refuses a skill with a script in it (Gemini Chat): run
+`python tools/noscript.py` and upload `dist/vesp-noscript.zip`. It is built from the
+same files, without `board.py`, so it has only the Relay and Solo forms.
+
 Hermes: clone this repo and add the full path of its `skills` folder to
 `skills.external_dirs` in `~/.hermes/config.yaml`. Hermes may rewrite installed
 skills by itself, so point it at a copy you don't mind losing.
@@ -69,6 +73,7 @@ Watch a run with `python .teamwork/<name>/team.py show --follow`.
     skills/vesp/hosts/        one file per host: shared notes, then a section per mode
     skills/vesp/scripts/      board.py, Swarm's board, and team.py, Teamwork's gate script
                               (standard library, Python 3.9+)
+    tools/noscript.py         zips the skill without the board, for hosts that refuse scripts
 
 ## What the board can't see
 
