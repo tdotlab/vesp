@@ -4,7 +4,7 @@
     python tools/noscript.py [out.zip]
 
 Built from skills/vesp each time, so there is no second copy to keep up to date.
-The board goes, and with it the parts of a mode that only the board can do.
+The scripts go, and with them the parts of a mode that only a script can do.
 """
 import sys
 import zipfile
@@ -13,7 +13,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 SKILL = REPO / "skills/vesp"
 NOTE = """
-**This copy has no board** (`scripts/board.py`), for hosts that refuse scripts. There
+**This copy has no scripts** (`board.py`, `team.py`), for hosts that refuse them. There
 is no Full form: use Relay or Solo. Where a note mentions the board or its commands,
 that part doesn't apply.
 """
@@ -24,6 +24,15 @@ and report to the user. Members are sub-agents.
 
 """
 BOARD_ONLY = ("## Start", "## Keep it moving", "## Finish")
+GATE = "## The gate script"
+BY_HAND = f"""{GATE}
+
+There is none in this copy. Wherever a file says `TEAM`, do that job yourself: keep the
+log, name a file for each verdict or take it in the checker's reply, count a verdict
+only if nothing changed after the check started, and tell the user at the end what
+passed, what didn't and what was set aside. A timer works only if the host can wake you:
+look at whether the manager is still running.
+"""
 
 
 def swarm(text):
@@ -35,6 +44,15 @@ def swarm(text):
     return SWARM_INTRO + "\n".join(kept)
 
 
+def teamwork(text):
+    head, *parts = text.split("\n## ")
+    sections = ["## " + part for part in parts]
+    if not any(s.startswith(GATE + "\n") for s in sections):
+        raise SystemExit(f'modes/teamwork.md has no "{GATE}" section any more. Update tools/noscript.py.')
+    kept = [(BY_HAND if s.startswith(GATE + "\n") else s).rstrip() + "\n" for s in sections]
+    return head.rstrip() + "\n\n" + "\n".join(kept)
+
+
 def router(text):
     head, rest = text.split("\n# Vesp\n", 1)
     return f"{head}\n# Vesp\n{NOTE}{rest}"
@@ -42,7 +60,7 @@ def router(text):
 
 def build(out):
     out.parent.mkdir(parents=True, exist_ok=True)
-    change = {"SKILL.md": router, "modes/swarm.md": swarm}
+    change = {"SKILL.md": router, "modes/swarm.md": swarm, "modes/teamwork.md": teamwork}
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for path in sorted(SKILL.rglob("*.md")):
             name = path.relative_to(SKILL).as_posix()

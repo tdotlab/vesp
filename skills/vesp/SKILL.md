@@ -1,14 +1,15 @@
 ---
 name: vesp
-description: Use when the user types /vesp, or asks Vesp or a swarm to do a job. Splits work between several agents that talk on one shared message board, with a verifier checking it, and still runs, reduced, where there are no sub-agents or no Python. Uses a lot of tokens, so never start it just because a job could be split.
+description: Use when the user types /vesp, asks Vesp, a swarm, teamwork or a team of agents to do a job, or asks to resume such a run. Swarm splits work between agents on one shared message board. Teamwork agrees a brief, splits a big job into milestones and has separate agents try to break each one. Still runs, reduced, with no sub-agents or no Python. Uses a lot of tokens, so never start it just because a job could be split.
 ---
 
 # Vesp
 
 The job picks the mode. What your host can do picks the form that mode takes.
 
-Being asked for this skill is permission to start sub-agents. Start right away: no
-interview, no plan to approve. Ask only if you can't tell what the job is.
+Being asked for this skill is permission to start sub-agents. Swarm starts right away:
+no interview, no plan to approve; ask only if you can't tell what the job is. Teamwork
+asks first.
 
 ## 1. Pick the mode
 
@@ -18,8 +19,12 @@ A mode the user names is the one you use. Otherwise:
 | --- | --- |
 | One agent could just do it | None. Say so in one line and do it |
 | Several pieces that can go at the same time | Swarm: read `modes/swarm.md` |
+| A long job to agree first and walk away from: milestones, independent checking | Teamwork: read `modes/teamwork.md`, only if the user asked for it or says yes |
 
-Only Swarm is in Vesp so far. If the user wants Teamwork, Bot or Orchestrator, use
+Read the mode file before you run or write anything, when resuming too. Paths here are
+relative to this skill's folder.
+
+Swarm and Teamwork are in Vesp so far. If the user wants Bot or Orchestrator, use
 that skill if you have it installed. If not, say in one line that it isn't in Vesp
 yet, then do the job with Swarm or alone, whichever fits.
 

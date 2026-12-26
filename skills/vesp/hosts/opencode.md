@@ -29,3 +29,9 @@ tools.
   output, a `user` message with `metadata.sessionOrigin` came from another session. One
   without it is the user's. If the command doesn't work, ask the user. Never read
   OpenCode's own database or files for this.
+
+## Teamwork
+
+- **Managed** where sub-agents nest two deep, with this session as Sentinel.
+- **Timer:** no way to wake a session is known here. Say so, or use the computer's own
+  scheduler as `teamwork-sentinel.md` describes. Not tried.

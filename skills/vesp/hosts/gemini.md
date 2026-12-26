@@ -19,3 +19,11 @@ each on 2026-12-26, as the app reported it. Trust your tools over them.
   inside the folder your members work in.
 - Agent: the lead has no shell, so use the Relay form.
 - Chat: there is no board. Use Relay if you have sub-agents, otherwise Solo.
+
+## Teamwork
+
+- **Flat:** a sub-agent can't start its own, so there is no manager or Sentinel.
+- Count the 10 before you agree milestones: each takes a worker and a checker, and a fix
+  takes two more. Keep one spare for the final audit.
+- **Timer:** none known. Say so in round 1.
+- Chat has no gate script: do its job yourself.

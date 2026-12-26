@@ -42,3 +42,24 @@ them. (2026-12-26)
 
 **"Not found" is a rule for the checker, not something the board enforces.** The board
 could only look for the words, and can't tell a search from a claim of one. (2026-12-26)
+
+**Teamwork checks with one agent by default.** An audit of a real 22-agent run found
+half the tool calls went to checkers. One fresh checker now does the critic's,
+challenger's and auditor's jobs; the three-checker crew is a choice asked at the start,
+off by default, and worth it mostly where tokens are free. After a fix, one checker
+re-checks in either case. (2026-12-26)
+
+**The Sentinel's timer asks only whether the team is moving.** Hourly by default. A
+sleeping command costs nothing where its exit can wake the agent, so that comes first
+and a scheduled wake second. It never judges quality; checkers do that. (2026-12-26)
+
+**A script keeps the Sentinel's paperwork.** `team.py` names verdict files, knows what
+they cover and whether the product has changed since, so the Sentinel reads verdicts and
+not logs. It is a second script, not part of `board.py`, because teams share no board.
+It can't prove who wrote anything, and the docs say so. (2026-12-26)
+
+**No progress messages.** Each one costs a turn of the most expensive reader. The run
+folder and `team.py show` carry progress. (2026-12-26)
+
+**The any-model Hermes plugin stays in tdotlab/teamwork.** It changes Hermes itself, so
+it isn't part of a portable skill; the Hermes notes use it when it is there. (2026-12-26)

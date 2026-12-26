@@ -25,16 +25,23 @@ class NoScript(unittest.TestCase):
         self.assertEqual(set(self.files), source)  # SKILL.md at the top, nothing that runs
 
     def test_it_says_there_is_no_board_and_drops_the_full_form(self):
-        self.assertIn("This copy has no board", self.files["SKILL.md"])
+        self.assertIn("This copy has no scripts", self.files["SKILL.md"])
         swarm = self.files["modes/swarm.md"]
         for gone in ("## Start", "## Keep it moving", "## Finish", "BOARD"):
             self.assertNotIn(gone, swarm)
         for kept in ("## Split it well", "## Limits", "## Relay", "## Solo", '"not found"'):
             self.assertIn(kept, swarm)
 
+    def test_teamwork_does_the_gate_script_by_hand(self):
+        mode = self.files["modes/teamwork.md"]
+        self.assertNotIn("scripts/team.py", mode)
+        self.assertNotIn("--checks", mode)
+        for kept in ("There is none in this copy", "## 3. Plan", "## 4. Run each milestone", "## Relay", "## Solo"):
+            self.assertIn(kept, mode)
+
     def test_everything_else_is_copied_as_it_is(self):
         for name, text in self.files.items():
-            if name not in ("SKILL.md", "modes/swarm.md"):
+            if name not in ("SKILL.md", "modes/swarm.md", "modes/teamwork.md"):
                 self.assertEqual(text, (SKILL / name).read_text(encoding="utf-8"), name)
 
 
