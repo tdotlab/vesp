@@ -43,8 +43,16 @@ class Pure(unittest.TestCase):
         self.assertEqual(board.text_first(["add", "w", "--owns", "a.py", "the brief"]), ["add", "w", "the brief", "--owns", "a.py"])
         self.assertEqual(board.text_first(["show", "--follow", "--since", "3"]), ["show", "--follow", "--since", "3"])
 
+    def test_a_path_written_two_ways_is_one_file(self):
+        root = Path(".")
+        for written in ("src/./a.py", "./src/a.py", "src//a.py", "src\\.\\a.py", "./././src/a.py"):
+            self.assertEqual(board.clean_claim(written, root), "src/a.py", written)
+        self.assertEqual(board.clean_claim("src/./", root), "src/**")
+        self.assertEqual(board.clean_claim("**/./*.py", root), "**/*.py")
+        self.assertEqual(board.clean_claim("./.", root), "**")
+
     def test_claims_stay_inside(self):
-        for bad in ("../x", "/etc", "C:\\x", "a/../../b", "~/x"):
+        for bad in ("../x", "/etc", "C:\\x", "a/../../b", "~/x", "./~/x", "././/etc", "./../x"):
             with self.assertRaises(board.Refused):
                 board.clean_claim(bad, Path("."))
 
@@ -279,6 +287,48 @@ class Run(unittest.TestCase):
         self.b("verdict", "pass", "--problems", "some", "--as", "judge", "--on", "w", "odd")
         self.write("a.py", "2")
         self.assertIn("nothing to accept", self.b("accept", "w", "fine", ok=False))
+
+    def test_two_workers_cannot_claim_one_file_by_writing_it_differently(self):
+        self.b("add", "w", "x", "--owns", "src/a.py")
+        for written in ("src/./a.py", "src//a.py", "./src/a.py"):
+            self.assertIn("overlaps", self.b("add", "w2", "x", "--owns", written, ok=False), written)
+
+    def passed_then(self, *after):
+        """A worker is passed, then something happens before it next looks at the board."""
+        self.checked_worker()
+        self.b("verdict", "pass", "--problems", "none", "--as", "judge", "--on", "w", "ran it")
+        for step in after:
+            step()
+        return self.b("wait", "--as", "w", "--seconds", "3")
+
+    def test_a_pass_for_files_that_have_since_changed_is_not_announced(self):
+        out = self.passed_then(lambda: self.write("a.py", "2"))
+        self.assertNotIn("Your work passed", out)
+        self.assertIn("changed since a verifier last checked", out)
+        self.assertIn("@judge", out)
+        self.assertIn("Nothing yet", self.b("wait", "--as", "w", "--seconds", "1"))  # not told to stop
+
+    def test_a_pass_is_not_announced_over_another_verifiers_fail(self):
+        self.b("add", "w", "x", "--owns", "a.py")
+        self.b("add", "judge", "x", "--role", "verifier")
+        self.b("add", "second", "x", "--role", "verifier")
+        self.b("join", "--as", "w")
+        self.write("a.py", "1")
+        self.b("join", "--as", "judge")
+        self.b("join", "--as", "second")
+        self.b("verdict", "fail", "--as", "second", "--on", "w", "broken")
+        self.b("wait", "--as", "w", "--seconds", "3")
+        self.b("verdict", "pass", "--problems", "none", "--as", "judge", "--on", "w", "fine")
+        out = self.b("wait", "--as", "w", "--seconds", "3")
+        self.assertNotIn("Your work passed", out)
+        self.assertIn("failed their last check", out)
+
+    def test_a_restarted_worker_is_told_its_old_pass_no_longer_holds(self):
+        self.checked_worker()
+        self.b("verdict", "pass", "--problems", "none", "--as", "judge", "--on", "w", "ran it")
+        self.b("ended", "w")
+        self.write("a.py", "2")
+        self.assertIn("Not passed: your files changed", self.b("join", "--as", "w"))
 
     def test_drafts_are_used_once_and_kept_when_refused(self):
         notes = ".swarm/job/notes/"

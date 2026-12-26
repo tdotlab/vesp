@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The shared board for a swarm. One file, standard library only.
+"""The shared board for Vesp's swarm mode. One file, standard library only.
 
     python board.py new <name> --goal "..."     make a run in ./.swarm/<name>/
 
@@ -85,13 +85,14 @@ def is_glob(p):
 
 def clean_claim(claim, root):
     c = re.sub(r"^(\./)+", "", claim.strip().replace("\\", "/")) or "**"
-    if c == ".":
-        c = "**"
     if re.match(r"([A-Za-z]:|/|~)", c) or ".." in c.split("/"):
         raise Refused(f'"{claim}" is outside the project. Claims are paths or globs inside it.')
-    if c.endswith("/"):
-        c += "**"
-    elif not is_glob(c) and (root / c).is_dir():
+    # One spelling per file, or "src/./a.py" gets past the overlap check and covers no file at all.
+    folder = c.endswith(("/", "/."))
+    c = "/".join(part for part in c.split("/") if part not in ("", "."))
+    if not c:
+        return "**"
+    if folder or (not is_glob(c) and (root / c).is_dir()):
         c += "/**"
     return c
 
@@ -254,6 +255,35 @@ class Board:
             (mine if m["name"] in dest or "all" in dest else other).append(p)
         return mine, other
 
+    def verifiers_of(self, name):
+        return [v["name"] for v in self.members("verifier") if any(w["name"] == name for w in self.checked_by(v))]
+
+    def standing(self, w):
+        """Why a worker's files don't count as passed as they are now, as (reason, the held verdict). None if they do."""
+        rows = self.db.execute("SELECT * FROM verdicts WHERE worker = ?", (w["name"],)).fetchall()
+        now = fingerprint(self.root, json.loads(w["owns"]))
+        current = [r for r in rows if r["print"] == now]
+        held = [r for r in current if r["problem"] and not r["accepted"]]
+        if any(not r["pass"] for r in current):
+            return "failed", None
+        if held:
+            return "held", held[0]
+        if not rows:
+            return "unchecked", None
+        return None if current else ("changed", None)
+
+    def not_passed(self, m):
+        """What to tell a worker that has been sent a pass which no longer holds, or never did alone."""
+        why = self.standing(m)
+        if not why:
+            return ""
+        to = " and ".join("@" + v for v in self.verifiers_of(m["name"])) or "@lead"
+        return {"failed": f'Not passed: your files failed their last check. Fix that, post to {to}, then "wait".',
+                "held": 'Not passed yet: a verifier noticed something, and @lead decides. Run "wait" again.',
+                "changed": "Not passed: your files changed since a verifier last checked them. "
+                           f'Find out why, post to {to} to have them checked again, then "wait".',
+                "unchecked": f'Not passed: nothing has been checked. Post to {to}, then "wait".'}[why[0]]
+
     def checked_by(self, v):
         only = json.loads(v["checks"])
         return [w for w in self.members("worker", alive=False) if json.loads(w["owns"]) and (not only or w["name"] in only)]
@@ -321,21 +351,17 @@ class Board:
         """Work with no current pass. Dropped workers count: their files are still there."""
         out = []
         for w in self.members("worker", alive=False):
-            owns = json.loads(w["owns"])
-            if not owns or not w["starts"]:
+            if not json.loads(w["owns"]) or not w["starts"]:
                 continue
-            rows = self.db.execute("SELECT * FROM verdicts WHERE worker = ?", (w["name"],)).fetchall()
-            now = fingerprint(self.root, owns)
-            current = [r for r in rows if r["print"] == now]
-            held = [r for r in current if r["problem"] and not r["accepted"]]
-            if any(not r["pass"] for r in current):
+            why, held = self.standing(w) or (None, None)
+            if why == "failed":
                 out.append(f"@{w['name']}'s files failed their last check.")
-            elif held:
-                out.append(f"@{w['name']}'s files work, but @{held[0]['verifier']} noticed something (#{held[0]['problem']}). "
+            elif why == "held":
+                out.append(f"@{w['name']}'s files work, but @{held['verifier']} noticed something (#{held['problem']}). "
                            f"Send it back, or run: accept {w['name']} \"why it is fine\"")
-            elif not rows:
+            elif why == "unchecked":
                 out.append(f"@{w['name']}'s files haven't been checked by a verifier.")
-            elif not current:
+            elif why == "changed":
                 out.append(f"@{w['name']}'s files changed since a verifier last checked them.")
         return out
 
@@ -446,7 +472,7 @@ def cmd_join(a):
         b.seal(m["name"], None)
         b.set(m["name"], state="working", heard=time.time(), starts=m["starts"] + 1, empty=0, told=0)
         owns, checks = json.loads(m["owns"]), json.loads(m["checks"])
-        verifiers = [v["name"] for v in b.members("verifier") if any(w["name"] == m["name"] for w in b.checked_by(v))]
+        verifiers = b.verifiers_of(m["name"])
         fill = dict(me=m["name"], cmd=command(), draft=draft_of(m["name"]), notes=(HERE / "notes" / m["name"]).as_posix())
         (HERE / "notes" / m["name"]).mkdir(exist_ok=True)
         if m["role"] == "verifier":
@@ -471,11 +497,14 @@ def cmd_join(a):
                          "It posted:\n" + ("\n\n".join(f"#{p['seq']}: {p['text']}" for p in own) or "nothing"))
         m = b.member(m["name"])
         changed = [p["text"] for p in b.unread(m)[0] if p["kind"] == "changed"]
+        stale = m["role"] == "worker" and any(p["kind"] == "pass" for p in b.unread(m)[0]) and b.not_passed(m)
         news = b.take(m)
         if news and (again or m["role"] == "verifier"):
             parts.append(f"Waiting for you on the board:\n{news}")
         elif changed:
             parts.append("Before you arrived:\n" + "\n".join(changed))
+        if stale:
+            parts.append(stale)
         print("\n\n".join(parts))
 
 
@@ -609,14 +638,17 @@ def cmd_wait(a):
             if mine:
                 touch(b, m)
                 passed = [p for p in mine if p["kind"] == "pass"]
+                stale = passed and m["role"] == "worker" and b.not_passed(m)  # the files may have moved on since
                 print(b.take(m))
-                if passed and m["role"] == "worker" and len(passed) == len(mine):
+                if passed and not stale and m["role"] == "worker" and len(passed) == len(mine):
                     b.set(m["name"], state="left")
                     b.seal(m["name"], "left")
                     print("\nYour work passed. Stop here, and say in your final reply what you did.")
                 elif not lead:
                     b.seal(m["name"], None)
-                    if passed and any(p["kind"] == "changed" for p in mine):
+                    if stale:
+                        print("\n" + stale)
+                    elif passed and any(p["kind"] == "changed" for p in mine):
                         print("\nYour work passed, but look at that change first. Then \"leave\" with what you found.")
                 if lead:
                     lead_notes(b)
