@@ -1,13 +1,17 @@
 # Gemini app: Chat, Task and Agent
 
-Not Antigravity, which has its own file, `antigravity`. These come from one run of
-each on 2026-12-26, as the app reported it. Trust your tools over them.
+Not Antigravity, which has its own file, `antigravity`. These come from a run or
+two of each on 2026-12-26, as the app reported them. Trust your tools over them.
 
 - Task and Agent: 10 sub-agents per user turn, counted in all, not just at once.
   Waiting for some to finish doesn't free any. 6 at once has been seen. A sub-agent
   can't start its own.
 - Chat refuses any skill that holds a script, so it can only load the copy of Vesp
   that has no `scripts` folder.
+- Chat has been seen with no sub-agents, search snippets but no way to open a page,
+  and tool calls for the turn gone after five search batches. Say up front that you
+  work from snippets. Keep some searches back for checking your work, each "not found"
+  first. Split a big job over turns: report what is done, and say a reply gets the rest.
 
 ## Swarm
 
