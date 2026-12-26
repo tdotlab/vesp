@@ -1,0 +1,21 @@
+# Gemini app: Chat, Task and Agent
+
+Not Antigravity, which has its own file, `antigravity`. These come from one run of
+each on 2026-12-26, as the app reported it. Trust your tools over them.
+
+- Task and Agent: 10 sub-agents per user turn, counted in all, not just at once.
+  Waiting for some to finish doesn't free any. 6 at once has been seen. A sub-agent
+  can't start its own.
+- Chat refuses any skill that holds a script, so it can only load the copy of Vesp
+  that has no `scripts` folder.
+
+## Swarm
+
+- Count the 10 before you start: at most 7 workers, then the verifier and two spare.
+  If they are spent and nothing is left to check the work, say it was a self-check,
+  and offer to have a fresh agent check it in your next turn.
+- Task: Python runs and members can share the board, so use the Full form. One
+  sub-agent has declined to write outside its own working folder, so make the board
+  inside the folder your members work in.
+- Agent: the lead has no shell, so use the Relay form.
+- Chat: there is no board. Use Relay if you have sub-agents, otherwise Solo.
