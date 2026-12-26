@@ -14,6 +14,10 @@ being at the limit, wait and retry, or use fewer.
 Sub-agents get the session's sandbox and approval settings, and an action that needs an
 approval nobody can give fails.
 
+- **Models:** pass `model` and `reasoning_effort` when you start each agent, if the
+  tool shows them. Otherwise everything uses the parent's, or
+  `agents.default_subagent_model` and `agents.default_subagent_reasoning_effort`.
+
 ## Swarm
 
 - Start members with the prompt as the message. They only need the prompt.
@@ -25,12 +29,14 @@ approval nobody can give fails.
   "Make temporary folders with `os.mkdir` inside the project, not `tempfile`, and
   delete them."
 
+## Orchestrator
+
+`followup_task`, if you have it, sends a fix to the same implementer. Stay in the turn
+with `wait_agent` until it has answered.
+
 ## Teamwork
 
 - **Managed** with `fork_turns`, otherwise **flat** unless the depth is 2 or more.
-- **Models:** pass `model` and `reasoning_effort` when you start each agent, if the
-  tool shows them. Otherwise everything uses the parent's, or
-  `agents.default_subagent_model` and `agents.default_subagent_reasoning_effort`.
 - A manager counts against the three places. Start checkers one or two at a time; a
   refused start is not a failed check.
 - A manager calls `wait_agent` until every agent it started has finished. A timeout
@@ -67,7 +73,7 @@ Running Bot is that request, so don't use sub-agents instead.
   You own: <files>. Edit nothing else.
   Team: <name>, find its id with list_threads by title, owns <files>. <Who sends what to whom.>
 
-  Before anything else, read the code block under "## The brief" in <full path of the Bot process file>. Everything in it from "Messages:" down is your rules. Ignore the rest of that file: you are not the lead. Send messages with send_message_to_thread. Send the lead your report before you end as DONE or STUCK.
+  Before anything else, read the code block under "## The brief" in <full path of modes/bot.md>. Everything in it from "Messages:" down is your rules. Ignore the rest of that file: you are not the lead. Send messages with send_message_to_thread. Send the lead your report before you end as DONE or STUCK.
   ```
 - **Addresses** are thread ids. `create_thread` gives you the bot's. A bot finds yours
   in the `source_thread_id` of its first message, and the others with `list_threads`,

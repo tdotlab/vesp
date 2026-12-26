@@ -1,0 +1,7 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "vesp",
+  "version": "0.2.0",
+  "description": "One skill with four ways to split a job between agents: Orchestrator, Swarm, Teamwork and Bot. It takes the form your agent allows.",
+  "license": "MIT"
+}

@@ -1,15 +1,15 @@
 ---
 name: vesp
-description: Use when the user types /vesp, asks Vesp, a swarm, teamwork or a team of agents to do a job, or asks to resume such a run. Swarm splits work between agents on one shared message board. Teamwork agrees a brief, splits a big job into milestones and has separate agents try to break each one. Still runs, reduced, with no sub-agents or no Python. Uses a lot of tokens, so never start it just because a job could be split.
+description: Use when the user types /vesp, asks Vesp, a swarm, teamwork, an orchestrator, bots or a team of agents to do a job, or asks to resume such a run. Swarm splits work between agents on one shared message board. Teamwork agrees a brief, then separate agents try to break each milestone. Orchestrator has one model plan and review while another builds. Bot starts a few agents the user can open and steer. Still runs, reduced, with no sub-agents or no Python. Uses a lot of tokens, so never start it just because a job could be split.
 ---
 
 # Vesp
 
 The job picks the mode. What your host can do picks the form that mode takes.
 
-Being asked for this skill is permission to start sub-agents. Swarm starts right away:
-no interview, no plan to approve; ask only if you can't tell what the job is. Teamwork
-asks first.
+Being asked for this skill is permission to start sub-agents. Swarm, Orchestrator and
+Bot start right away: no interview, no plan to approve; ask only if you can't tell what
+the job is. Teamwork asks first.
 
 ## 1. Pick the mode
 
@@ -18,15 +18,16 @@ A mode the user names is the one you use. Otherwise:
 | The job | Mode |
 | --- | --- |
 | One agent could just do it | None. Say so in one line and do it |
+| One multi-step job, worth planning well and building cheaply | Orchestrator: read `modes/orchestrator.md` |
 | Several pieces that can go at the same time | Swarm: read `modes/swarm.md` |
+| A few jobs side by side that the user wants to watch and steer one by one | Bot: read `modes/bot.md` |
 | A long job to agree first and walk away from: milestones, independent checking | Teamwork: read `modes/teamwork.md`, only if the user asked for it or says yes |
+
+When the choice is yours, pick a mode your host can run in its Full form over one it
+can only fake: with no agents the user can open, that means Swarm rather than Bot.
 
 Read the mode file before you run or write anything, when resuming too. Paths here are
 relative to this skill's folder.
-
-Swarm and Teamwork are in Vesp so far. If the user wants Bot or Orchestrator, use
-that skill if you have it installed. If not, say in one line that it isn't in Vesp
-yet, then do the job with Swarm or alone, whichever fits.
 
 ## 2. Find your form
 
@@ -39,14 +40,18 @@ true for you:
 | Sub-agents, but no shared files or no Python | Relay |
 | No sub-agents | Solo |
 
+Two modes read it differently. Orchestrator needs no Python: it is Full wherever a
+sub-agent can edit your files. Bot's Full form needs agents the user can open and type
+to; hidden sub-agents are its Relay form.
+
 Full is the normal case, and Relay and Solo are at the end of the mode file. If you
 aren't sure, try the Full form's first steps and drop a row if they fail.
 
 Also read your host's file in `hosts/`: `claude-code`, `codex`, `hermes`, `muse`,
 `antigravity`, `opencode`, `openclaw`, `gemini` (the Gemini app: Chat, Task, Agent),
-`chat-apps` (the Meta AI app, ChatGPT on the web and the like) or `other`. Use the
-notes at its top and under your mode's name. Sections for other modes are not for this
-run. Tool names change. If they differ from a note, trust the tools you have.
+`freebuff`, `chat-apps` (the Meta AI app, ChatGPT on the web and the like) or `other`.
+Use the notes at its top and under your mode's name. Sections for other modes are not
+for this run. Tool names change. If they differ from a note, trust the tools you have.
 
 ## Rules in every form
 

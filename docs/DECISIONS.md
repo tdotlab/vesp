@@ -63,3 +63,21 @@ folder and `team.py show` carry progress. (2026-12-26)
 
 **The any-model Hermes plugin stays in tdotlab/teamwork.** It changes Hermes itself, so
 it isn't part of a portable skill; the Hermes notes use it when it is there. (2026-12-26)
+
+**All four are in before the new two are tried.** The owner's call: integrate first, then
+test and tweak. (2026-12-26)
+
+**Orchestrator is a page of instructions, not the Python program.** What carries over is the
+plan with stop conditions, the planner not touching files, review of the changes and not
+the report, and a round limit. The program in tdotlab/orchestrator calls model APIs with
+its own keys, which no skill can do, so it stayed there. (2026-12-26)
+
+**The Hermes picker plugin came along, in `extras/`.** It is how Orchestrator was first
+wanted, it is self-contained, and it isn't part of the skill, so no other host pays for it.
+(2026-12-26)
+
+**Bot keeps its brief word for word.** Codex and Hermes allow only a short first message,
+so their notes send a bot to the code block under "## The brief" in `modes/bot.md`. Where
+agents can't be opened, Bot runs with hidden sub-agents and says so, rather than turning
+into Swarm. When nobody named a mode, the router prefers one the host runs in full.
+(2026-12-26)

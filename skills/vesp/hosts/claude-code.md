@@ -8,6 +8,7 @@
 - **Models:** the `Agent` tool's `model` (`haiku`, `sonnet`, `opus`, `fable`) and
   `effort` (`low` to `max`; needs a recent version). Without them a sub-agent uses the
   model of whoever started it.
+- To send more work to a sub-agent you already started, use `SendMessage`, if you have it.
 
 ## Swarm
 
@@ -37,7 +38,17 @@
   If it can't run, use `CronCreate` with `TEAM watch --once`. Both need the session
   left open.
 
+## Orchestrator
+
+- Give the implementer `model: sonnet` under an Opus or Fable session, or `haiku` for
+  mechanical work, and `general-purpose` as its type.
+- `/model opusplan` is built in: Opus in plan mode, Sonnet after it, with no review.
+  Mention it if the user only wants that split.
+
 ## Bot: desktop app
+
+With neither `start_session` nor a terminal the user can reach, as in cloud and web
+sessions, use Bot's Relay form.
 
 You are here if you have `start_session` (`mcp__ccd_session__start_session`). Load it
 with `ToolSearch`, along with `SendMessage`, `mcp__ccd_session_mgmt__get_session` and

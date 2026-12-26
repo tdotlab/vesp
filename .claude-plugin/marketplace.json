@@ -1,0 +1,6 @@
+{
+  "name": "tdotlab",
+  "description": "tdotlab's plugins.",
+  "owner": { "name": "tdotlab" },
+  "plugins": [{ "name": "vesp", "source": "./", "description": "One skill with four ways to split a job between agents: Orchestrator, Swarm, Teamwork and Bot. It takes the form your agent allows." }]
+}

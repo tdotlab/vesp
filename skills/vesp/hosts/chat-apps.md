@@ -15,6 +15,15 @@ from this note.
 - With no file system at all, keep the list and the work in the chat, and give the
   user each finished file whole.
 
+## Orchestrator
+
+Meta AI app: the implementer's files reach you only when it finishes, so review then.
+
+## Bot
+
+Unless your tools make chats or sessions the user can open, use the Relay form, or Solo
+with no sub-agents.
+
 ## Teamwork
 
 - One level of sub-agents means flat: you are the lead, and there is no manager.
