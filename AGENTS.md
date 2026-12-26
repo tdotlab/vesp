@@ -10,6 +10,8 @@
   model, and pays for the other modes' sections in that file.
 - A weak host gets a reduced form, never a refusal. A check of your own work is never
   called independent.
+- `tools/noscript.py` builds the copy without the board. In a mode file, what only the
+  board can do goes under Start, Keep it moving or Finish, which it leaves out.
 - `scripts/board.py` is the board. One file, standard library only, Python 3.9+,
   Windows, Linux and macOS. `new` copies it into each run, so it must work alone.
 - Swarm mode is modelled on Antigravity's `/swarm`: starts at once, one open board,
