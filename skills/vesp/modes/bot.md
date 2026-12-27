@@ -101,9 +101,10 @@ Don't do the bots' work. If a bot dies, look at what it left before starting ano
 When all are done, look at the whole once: do the pieces work together? Tell the user
 what was made, what you checked, and what nobody checked.
 
-**Your last message must offer to archive the bots and say how to give them more work:**
-tell you, or open one and type. **Never archive, close or delete one without a yes.** A bot
-you already have remembers the job, so message it rather than start another.
+**Your last message must say how to give the bots more work:** tell you, or, only if the
+user can open them, open one and type. Offer to archive them only if your host can.
+**Never archive, close or delete one without a yes.** A bot you already have remembers
+the job, so message it rather than start another.
 
 ## Limits
 
@@ -129,6 +130,7 @@ with the bot's name." Then run it the same way, with these changes.
 - When the user writes to a bot, pass it their words. In the brief, replace "The user
   may talk to you here" with: "A message marked as the user's comes through the lead."
 - Report each bot as it finishes or gets stuck, under its name.
+- In your last message, say to ask you, with the bot's name. Don't offer to open one.
 - If they can't see your files, paste in what each one needs and apply what it returns.
 
 ## Solo: no sub-agents

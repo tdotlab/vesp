@@ -12,8 +12,8 @@ This is for one job done in order. Pieces that can go side by side are Swarm.
 1. **Look**, without changing anything. If it is a question, or the change is tiny, just
    do it and say you didn't need the mode.
 2. **Pick the models.** You plan on this session's model. For the implementer, use what
-   the user named, otherwise the next one down that your host offers. If it can't be
-   set, say both run on the same model: you still get a clean context and a review. You
+   the user named, otherwise the next one down that your host offers. If there is none
+   below yours, or it can't be set, use yours and say both run on the same model: you still get a clean context and a review. You
    can't change your own model, so a different planner is the user's switch to make.
 3. **Say** in one line who plans, who builds and on what. Don't wait for approval; ask
    only if you can't tell what the job is.
