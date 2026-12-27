@@ -9,6 +9,17 @@ The Hermes picker plugin's record from before the move is in its README; here on
 stubbed tests have run. The standalone Bot's runs are in
 [tdotlab/bot](https://github.com/tdotlab/bot).
 
+## Codex, all four modes
+
+2026-12-26, `ae95b2c`, Codex CLI 0.180.0, `codex exec` with `gpt-6-luna` at high effort,
+Linux. One small job (two modules with tests) per mode. All four passed their tests when
+rerun: Swarm in Full with the board, Orchestrator, Bot in Relay (exec has no thread
+tools) and Teamwork flat, where a reviewer caught an integer overflow that was fixed.
+
+Two faults: Orchestrator started its builder on `gpt-6.2-sol`, a stronger model, and Bot
+ended by offering to let the user open a bot. The wording for both was changed
+afterwards and no model has run it.
+
 ## Router, Orchestrator and Bot
 
 2026-12-26, `9deb2e9`, Hermes `fa0f875` in a Linux cloud container, one-shot, with

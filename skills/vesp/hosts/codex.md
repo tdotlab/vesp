@@ -32,7 +32,8 @@ approval nobody can give fails.
 ## Orchestrator
 
 `followup_task`, if you have it, sends a fix to the same implementer. Stay in the turn
-with `wait_agent` until it has answered.
+with `wait_agent` until it has answered. Sol is stronger and costlier than Luna, so
+from a Luna session build on Luna.
 
 ## Teamwork
 
@@ -89,6 +90,8 @@ Running Bot is that request, so don't use sub-agents instead.
   the words. In the app it hasn't been checked.
 - Sending a message or starting a task can need approval. If it is refused, tell the
   user.
+- **`codex exec`** runs once and has no thread tools: it is always the Relay form, and
+  the user can't open a bot there.
 - **Without those tools,** use sub-agents and say so first. Start them with
   `fork_turns: "none"`, or each one takes itself for the lead. `followup_task` wakes an
   idle one and `send_message` doesn't. The user can open them in the app, or with
