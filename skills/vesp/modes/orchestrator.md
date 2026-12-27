@@ -47,9 +47,11 @@ the user at the end. Then start the implementer and leave the files alone while 
 
 ## Review
 
-Read the changes themselves, not only the report, and run the checks or read their real
-output. It isn't done if nothing changed, a check is missing, failed or was weakened,
-the reply was cut off, or something outside the plan was touched.
+Read the changes themselves, not only the report, and run the checks yourself; the
+implementer's output is part of its report. Where one is too slow or costly to repeat, or
+you can't run it, read that output and say you didn't rerun it. It isn't done if nothing
+changed, a check is missing, failed or was weakened, the reply was cut off, or something
+outside the plan was touched.
 
 Then do one of these:
 

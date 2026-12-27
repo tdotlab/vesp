@@ -123,6 +123,9 @@ with the bot's name." Then run it the same way, with these changes.
   brief and what is already done.
 - If they can't message each other, carry each message yourself, and put that in the
   brief in place of the message rules.
+- If you can't act until they finish, nothing can be carried. Settle every interface
+  first and put it in both briefs, drop the "need" lines, and start a bot that needs
+  another's result only after that one is done.
 - When the user writes to a bot, pass it their words. In the brief, replace "The user
   may talk to you here" with: "A message marked as the user's comes through the lead."
 - Report each bot as it finishes or gets stuck, under its name.

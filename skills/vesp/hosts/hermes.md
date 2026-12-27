@@ -1,7 +1,9 @@
 # Hermes
 
 - Start sub-agents with `delegate_task`, `tasks=[{goal, context}, ...]`. A child knows
-  only `goal` and `context`, plus project files such as AGENTS.md.
+  only `goal` and `context`, plus project files such as AGENTS.md. Pass `tasks` as a
+  list: a string that isn't valid JSON is refused, and so is a batch goal with a blank
+  like `<two words>` left in it.
 - In a chat the call returns at once and results arrive as a later message. One-shot
   and cron runs wait inside the call. A one-shot run may start only two sub-agents in
   total (`delegation.oneshot_max_children`).
