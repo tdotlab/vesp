@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-26. All four modes are in, with a router, reduced forms and one host file
+Updated 2026-12-31. All four modes are in, with a router, reduced forms and one host file
 per host.
 
 Run today besides the sections below: the automated tests (81, Linux), and
@@ -27,6 +27,27 @@ Bot (R051): the same offer came back, naming `/subagents`. The host note said th
 could open sub-agents with `/subagents` even under `codex exec`, and the Relay rule was
 one bullet near the end of `modes/bot.md`. Both now say no command that opens a bot
 applies there. Not yet rerun: the rerun needs a new Codex sign-in.
+
+## Orchestrator's self-check and Codex effort
+
+2026-12-31. R054 (main `9fdebe1`, Codex 0.180.0, `gpt-6-luna` at max) failed twice over:
+the planner reported the builder's "Ran 11 tests, OK" without running them, and the builder
+ran at medium effort.
+
+The effort cause is in Codex's source (`rust-v0.180.0`, `core/src/agent/child_config.rs`)
+and its sub-agent docs: a spawn that names a model and no effort gets that model's default.
+The Codex notes now say to name both or neither. Not run on Codex.
+
+No single line was found that told the planner to skip the check. Its rule was one sentence
+with a way out, the builder's prompt asked it to send the output back, and the final report
+looked the same either way. The builder is now asked for passed or failed only, and the
+report has a line per check that says who ran it. Not run on Codex.
+
+R055, Hermes `fa0f875`, one-shot, `nvidia/nemotron-3.5-super-vl:free`, a small two-module
+job: the old text did not fail here (two runs used the mode and both planners ran the
+tests; a third did the job alone), so this shows no harm, not a fix. With the new text five
+planners ran the tests and four wrote the report line. The builder sent the test count back
+anyway in all five, so withholding the output did not work on this model.
 
 ## Router, Orchestrator and Bot
 
