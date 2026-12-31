@@ -7,7 +7,13 @@ Run today besides the sections below: the automated tests (81, Linux), and
 `claude plugin validate` plus a plugin install into an empty home with Claude Code 2.1.358.
 The Hermes picker plugin's record from before the move is in its README; here only its
 stubbed tests have run. The standalone Bot's runs are in
-[tdotlab/bot](https://github.com/tdotlab/bot).
+[its own record](runs-standalone-bot.md).
+
+On 2026-12-31 the standalone Swarm's last board fix came over (a folder with a dot in its
+name now overlaps a pattern inside it, and "no minor issues" no longer refuses a pass),
+and the any-model Hermes plugin moved in from tdotlab/teamwork. 82 tests pass on Linux,
+and the plugin's 9 with Hermes's Python. `hermes plugins install` from its new path worked
+into an empty home. No model has run either change.
 
 ## Codex, all four modes
 
@@ -187,7 +193,7 @@ afterwards. Only the automated tests have covered those changes.
 Not run: the question rounds and brief approval (both runs resumed an approved brief),
 full crew, no checking, a dead manager, the Hermes profile staffing, Teamwork in the
 script-free zip, and Teamwork from Vesp on any other host. The standalone Teamwork's
-runs are in tdotlab/teamwork.
+runs are in [its own record](runs-standalone-teamwork.md).
 
 ## Not tested
 

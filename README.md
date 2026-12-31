@@ -1,9 +1,7 @@
 # Vesp
 
 One skill that splits a job between agents and takes whatever form your host allows.
-It puts [Swarm](https://github.com/tdotlab/swarm),
-[Teamwork](https://github.com/tdotlab/teamwork), [Bot](https://github.com/tdotlab/bot) and
-[Orchestrator](https://github.com/tdotlab/orchestrator) in one place.
+It puts Swarm, Teamwork, Bot and Orchestrator in one place.
 
 The job picks the mode:
 
@@ -109,6 +107,9 @@ sleeps without using tokens. The host notes say which hosts can.
 
 Watch a run with `python .teamwork/<name>/team.py show --follow`.
 
+On Hermes, the [any-model plugin](extras/hermes-any-model/README.md) lets a manager pick
+the model of each sub-agent.
+
 ## Layout
 
     skills/vesp/SKILL.md      router: which mode, which form, rules for every form
@@ -117,7 +118,7 @@ Watch a run with `python .teamwork/<name>/team.py show --follow`.
     skills/vesp/scripts/      board.py, Swarm's board, and team.py, Teamwork's gate script
                               (standard library, Python 3.9+)
     tools/noscript.py         zips the skill without the board, for hosts that refuse scripts
-    extras/                   the Hermes model-picker plugin for Orchestrator
+    extras/                   Hermes plugins: a model picker for Orchestrator, and any-model
     .claude-plugin/, plugin.json   plugin manifests
 
 ## What the board can't see

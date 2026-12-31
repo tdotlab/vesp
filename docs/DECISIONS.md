@@ -61,8 +61,9 @@ It can't prove who wrote anything, and the docs say so. (2026-12-26)
 **No progress messages.** Each one costs a turn of the most expensive reader. The run
 folder and `team.py show` carry progress. (2026-12-26)
 
-**The any-model Hermes plugin stays in tdotlab/teamwork.** It changes Hermes itself, so
-it isn't part of a portable skill; the Hermes notes use it when it is there. (2026-12-26)
+**The any-model Hermes plugin is in `extras/`.** It changes Hermes itself, so it isn't
+part of the skill; the Hermes notes use it when it is there. It moved from
+tdotlab/teamwork so that repo can be retired. (2026-12-31)
 
 **All four are in before the new two are tried.** The owner's call: integrate first, then
 test and tweak. (2026-12-26)

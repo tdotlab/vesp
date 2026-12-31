@@ -18,8 +18,9 @@
   as `BLOCKED`. The user can type `/yolo` to turn the prompts off for that chat,
   sub-agents included. That is their choice; never do it or set it for them.
 - **Models:** look at the fields `delegate_task` offers for each task. `run_provider`,
-  `run_model` and `run_effort` come with the `any-model` plugin, named options with
-  `advanced-delegation`. With neither there is no choice per task: every child uses
+  `run_model` and `run_effort` come with the `any-model` plugin (this repo's
+  `extras/hermes-any-model/`; `run_profile` alone works for a profile its config allows),
+  named options with `advanced-delegation`. With neither there is no choice per task: every child uses
   `delegation.provider`, `delegation.model` and `delegation.reasoning_effort` from the
   config, or this chat's where those are unset.
 - Children don't survive `/stop`, `/new` or a restart.
