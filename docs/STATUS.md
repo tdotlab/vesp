@@ -20,6 +20,14 @@ Two faults: Orchestrator started its builder on `gpt-6.2-sol`, a stronger model,
 ended by offering to let the user open a bot. The wording for both was changed
 afterwards and no model has run it.
 
+2026-12-31, main `632bc4f`, Codex CLI 0.180.0, `codex exec` with `gpt-6-luna` at max
+(R050-R051, brain test log). Swarm (R050): the lead and three sub-agents all ran on
+Luna at max, from Codex's session records; 11 tests pass. The model hold works.
+Bot (R051): the same offer came back, naming `/subagents`. The host note said the user
+could open sub-agents with `/subagents` even under `codex exec`, and the Relay rule was
+one bullet near the end of `modes/bot.md`. Both now say no command that opens a bot
+applies there. Not yet rerun: the rerun needs a new Codex sign-in.
+
 ## Router, Orchestrator and Bot
 
 2026-12-26, `9deb2e9`, Hermes `fa0f875` in a Linux cloud container, one-shot, with

@@ -130,7 +130,8 @@ with the bot's name." Then run it the same way, with these changes.
 - When the user writes to a bot, pass it their words. In the brief, replace "The user
   may talk to you here" with: "A message marked as the user's comes through the lead."
 - Report each bot as it finishes or gets stuck, under its name.
-- In your last message, say to ask you, with the bot's name. Don't offer to open one.
+- In your last message, say to ask you, with the bot's name. Don't offer to open one, and
+  name no command that opens one, such as `/subagents`, `codex agents` or `/agents`.
 - If they can't see your files, paste in what each one needs and apply what it returns.
 
 ## Solo: no sub-agents
