@@ -72,6 +72,16 @@ plan with stop conditions, the planner not touching files, review of the changes
 the report, and a round limit. The program in tdotlab/orchestrator calls model APIs with
 its own keys, which no skill can do, so it stayed there. (2026-12-26)
 
+**The planner isn't handed the builder's test output.** Two planners (Hermes and Codex) had
+the rule to run the checks and reported the builder's output instead. The implementer now
+says only whether each check passed, and the final report gives each check a line that says
+whether the planner ran it. No script: a planner can still write a false line, and only the
+session's records show that. (2026-12-31)
+
+**On Codex, name a model and an effort together or neither.** In Codex 0.180.0 a spawn that
+names a model without an effort gets that model's default, even for the session's own model,
+so a Luna builder dropped from max to medium. (2026-12-31)
+
 **The Hermes picker plugin came along, in `extras/`.** It is how Orchestrator was first
 wanted, it is self-contained, and it isn't part of the skill, so no other host pays for it.
 (2026-12-26)

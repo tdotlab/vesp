@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-26. All four modes are in, with a router, reduced forms and one host file
+Updated 2026-12-31. All four modes are in, with a router, reduced forms and one host file
 per host.
 
 Run today besides the sections below: the automated tests (81, Linux), and
@@ -27,6 +27,44 @@ Bot (R051): the same offer came back, naming `/subagents`. The host note said th
 could open sub-agents with `/subagents` even under `codex exec`, and the Relay rule was
 one bullet near the end of `modes/bot.md`. Both now say no command that opens a bot
 applies there. Not yet rerun: the rerun needs a new Codex sign-in.
+
+## Orchestrator's self-check and Codex effort
+
+2026-12-31. R054 (main `9fdebe1`, Codex 0.180.0, `gpt-6-luna` at max) failed twice over:
+the planner reported the builder's "Ran 11 tests, OK" without running them, and the builder
+ran at medium effort.
+
+The effort cause is in Codex's source (`rust-v0.180.0`, `core/src/agent/child_config.rs`)
+and its sub-agent docs: a spawn that names a model and no effort gets that model's default.
+The Codex notes now say to name both or neither.
+
+No single line was found that told the planner to skip the check. Its rule was one sentence
+with a way out, the builder's prompt asked it to send the output back, and the final report
+looked the same either way. The builder is now asked for passed or failed only, and the
+report has a line per check that says who ran it.
+
+R055, Hermes `fa0f875`, one-shot, `nvidia/nemotron-3.5-super-vl:free`, a small two-module
+job: the old text did not fail here (two runs used the mode and both planners ran the
+tests; a third did the job alone), so this shows no harm, not a fix. With the new text five
+planners ran the tests and four wrote the report line. The builder sent the test count back
+anyway in all five, so withholding the output did not work on this model.
+
+2026-12-31, `99d1aa3` on Codex 0.180.0, `codex exec` with `gpt-6-luna` at max.
+Orchestrator three times: every planner ran the tests itself, but the builder stayed on
+Luna at max only once. One planner named its own model at medium, one picked
+`gpt-6.2-sol` at low. Teamwork, flat, ran through its final audit with all 11 agents on
+Luna at max. One of its checkers passed a file that sat in the run folder instead of
+the project; the lead caught it.
+
+Orchestrator's model step then changed so the host file decides, and ran three more
+times. Both builders ran on Luna at max, though one planner still listed models first.
+The third planner called the job tiny and built it itself. Neither report from the two
+runs with a builder used the line per check that was asked for.
+
+The checker brief then gained a line: a product that isn't at its path in the project is
+a FAIL. Planted fault, three checkers for each text, with a correct `slug.py` that sat
+only in the run folder. With the line all three failed it as missing. With the old text
+one did; the other two reviewed the copy, and one of those passed it.
 
 ## Router, Orchestrator and Bot
 

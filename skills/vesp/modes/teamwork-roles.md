@@ -73,8 +73,10 @@ printed), its role, the milestone's requirements, how to see the change, and thi
 
 > You did not build this and you owe it nothing. Don't edit product code or tests; work
 > on copies in your scratch folder. Don't read `work/`, `log.md`, other verdicts or any
-> shared board. Run things; don't settle for reading when you could run it. If one of
-> your own checks breaks, fix it and run it again.
+> shared board. Check the product at its path in the project: if it isn't there, that is
+> a FAIL, even when a copy sits in the run folder or anywhere else. Run things; don't
+> settle for reading when you could run it. If one of your own checks breaks, fix it and
+> run it again.
 >
 > Write your verdict in this form:
 >

@@ -14,9 +14,13 @@ being at the limit, wait and retry, or use fewer.
 Sub-agents get the session's sandbox and approval settings, and an action that needs an
 approval nobody can give fails.
 
-- **Models:** pass `model` and `reasoning_effort` when you start each agent, if the
-  tool shows them. Otherwise everything uses the parent's, or
-  `agents.default_subagent_model` and `agents.default_subagent_reasoning_effort`.
+- **Models:** leave `model` and `reasoning_effort` out and an agent gets yours, both of
+  them, unless the config sets `agents.default_subagent_model` or
+  `agents.default_subagent_reasoning_effort`. A `model` without a `reasoning_effort`,
+  even your own model, drops the agent to that model's default effort. So name a model
+  only when it differs from yours, and pass an effort with it: what the user named, or
+  else this session's. If you can't tell what that is, say in your report that the
+  agent ran at its model's default effort.
 
 ## Swarm
 
@@ -32,8 +36,14 @@ approval nobody can give fails.
 ## Orchestrator
 
 `followup_task`, if you have it, sends a fix to the same implementer. Stay in the turn
-with `wait_agent` until it has answered. Sol is stronger and costlier than Luna, so
-from a Luna session build on Luna.
+with `wait_agent` until it has answered.
+
+From a Luna session there is nothing below yours (Sol is stronger and costlier). Unless
+the user named a model, don't list models, and pass neither `model` nor
+`reasoning_effort` to the implementer.
+
+With `fork_context`, the spawn tool says not to redo delegated work. Running the checks
+is your review, not a redo.
 
 ## Teamwork
 
