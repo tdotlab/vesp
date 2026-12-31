@@ -12,7 +12,8 @@ stubbed tests have run. The standalone Bot's runs are in
 On 2026-12-31 the standalone Swarm's last board fix came over (a folder with a dot in its
 name now overlaps a pattern inside it, and "no minor issues" no longer refuses a pass),
 and the any-model Hermes plugin moved in from tdotlab/teamwork. 82 tests pass on Linux,
-and the plugin's 9 with Hermes's Python. No model has run either change.
+and the plugin's 9 with Hermes's Python. `hermes plugins install` from its new path worked
+into an empty home. No model has run either change.
 
 ## Codex, all four modes
 
