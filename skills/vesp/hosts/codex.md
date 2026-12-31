@@ -36,8 +36,11 @@ approval nobody can give fails.
 ## Orchestrator
 
 `followup_task`, if you have it, sends a fix to the same implementer. Stay in the turn
-with `wait_agent` until it has answered. Sol is stronger and costlier than Luna, so
-from a Luna session there is nothing below yours: pass neither field.
+with `wait_agent` until it has answered.
+
+From a Luna session there is nothing below yours (Sol is stronger and costlier). Unless
+the user named a model, don't list models, and pass neither `model` nor
+`reasoning_effort` to the implementer.
 
 With `fork_context`, the spawn tool says not to redo delegated work. Running the checks
 is your review, not a redo.
