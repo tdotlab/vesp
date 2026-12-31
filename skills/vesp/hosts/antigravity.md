@@ -34,7 +34,9 @@ implementer.
 
 One unfinished run in the 1.6.4 terminal. The rest is from its tool descriptions and
 Google's docs, December 2026. Bots are sub-agents, and here the user can open one's
-conversation and type to it, even after it has finished. Don't use its `swarm` tool.
+conversation and type to it, even after it has finished. Not in a remote conversation,
+and not once it is killed: in a remote one, say so before starting. Don't use its
+`swarm` tool.
 
 - **Start** each bot with `invoke_subagent`. `Role` is its name and `Prompt` is the
   whole brief. It returns a `conversationId`.
