@@ -116,6 +116,10 @@ problem comes back a third time.
   that is going in circles. Stop its sub-agent too if you can.
 - `BOARD claim <name> --owns "..."`: change what a worker owns.
 
+Never run `join`, `post`, `verdict` or `leave` with a member's name. That is speaking
+for it, and a verdict you gave yourself is a fake check. If work is unchecked and the
+verifier has stopped, start it again, or tell the user it wasn't checked.
+
 Don't do the members' work yourself. If you are deep in a file, nobody is watching
 the swarm. When the user says something mid-run, pass it to whoever it concerns.
 

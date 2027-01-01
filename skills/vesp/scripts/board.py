@@ -597,6 +597,10 @@ def cmd_verdict(a):
         stopped(b, v)
         if v["role"] != "verifier":
             raise Refused("Only a verifier gives verdicts.")
+        if v["state"] == "left":
+            raise Refused(f"@{v['name']} has left, and only its own agent gives its verdicts. If you are @{v['name']}, run: "
+                          f"join --as {v['name']}. If you are the lead, start it again or report the work as unchecked. "
+                          "Never give a verdict in its name.")
         text = text_of(a, "text", draft_of(v["name"])).strip()
         if not text:
             raise Refused(f"Say what you ran and what you saw: write it to {draft_of(v['name'])}, then run this again.")
