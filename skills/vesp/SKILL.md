@@ -50,6 +50,8 @@ aren't sure, try the Full form's first steps and drop a row if they fail.
 Also read your host's file in `hosts/`: `claude-code`, `codex`, `hermes`, `muse`,
 `antigravity`, `opencode`, `openclaw`, `gemini` (the Gemini app: Chat, Task, Agent),
 `freebuff`, `chat-apps` (the Meta AI app, ChatGPT on the web and the like) or `other`.
+Your host is the program you are running in, not your model or who serves it: a GPT
+model in Hermes, even through a Codex sign-in, reads `hermes.md`, not `codex.md`.
 Use the notes at its top and under your mode's name. Sections for other modes are not
 for this run. Tool names change. If they differ from a note, trust the tools you have.
 
