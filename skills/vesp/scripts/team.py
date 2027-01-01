@@ -144,6 +144,11 @@ def command():
 # ---- verdicts --------------------------------------------------------------
 
 HEAD = r"^[ \t#*>-]*"
+FORM = """Write your verdict to your file in exactly this form, as plain lines (no tables):
+PASS or FAIL, alone on the first line
+Wrong: what is wrong, or only the word none
+Not checked: what you couldn't check, or only the word none
+Notes: anything else, including what you tried and what held up"""
 
 
 def section(text, name):
@@ -328,7 +333,8 @@ def cmd_gate(a):
         print((HERE / file).as_posix())
     save(run)
     print("Nothing is checked yet. Start a new agent for each path, with that checker's text from teamwork-roles.md.\n"
-          "The agent writes the file. A verdict you write yourself is a faked check.")
+          "The agent writes the file. A verdict you write yourself is a faked check.\n"
+          "End each checker's task with this, word for word, or its verdict may not count:\n" + FORM)
 
 
 @locked
