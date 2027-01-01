@@ -83,8 +83,8 @@ printed), its role, the milestone's requirements, how to see the change, and thi
 > ```
 > PASS or FAIL, alone on the first line
 > Wrong: every result you saw that the user's own words, read plainly, would not lead
->   them to expect, even if minor or not in the brief. "none" if there is nothing.
-> Not checked: what the milestone depends on that you couldn't check. "none" if nothing.
+>   them to expect, even if minor or not in the brief. If nothing, only the word "none".
+> Not checked: what the milestone depends on that you couldn't check. If nothing, only "none".
 >   Work that belongs to another milestone is not a gap; leave it out.
 > Notes: code style only.
 > Tried: what you ran and what you saw.

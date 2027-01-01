@@ -144,6 +144,15 @@ class Run(unittest.TestCase):
         self.b("leave", "--as", "judge", "@lead bye")
         self.assertIn('b.py changed while @bb was asleep in "wait"', self.b("done", "ok"))
 
+    def test_no_verdict_in_the_name_of_a_verifier_that_left(self):
+        self.two_workers()
+        self.b("join", "--as", "judge")
+        self.b("leave", "--as", "judge", "@lead bye")
+        out = self.b("verdict", "pass", "--problems", "none", "--as", "judge", "--on", "bb", "looks fine", ok=False)
+        self.assertIn("@judge has left", out)
+        self.b("join", "--as", "judge")
+        self.b("verdict", "pass", "--problems", "none", "--as", "judge", "--on", "bb", "looks fine")
+
     def test_done_looks_at_members_still_asleep(self):
         self.two_workers()
         self.asleep("bb")

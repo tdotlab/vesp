@@ -119,6 +119,11 @@ lead: a small one dropped the brief and reported a wrong README as finished.
   each other. Each is a profile with its own model, memory and one lasting Bot Chat,
   listed under **Agents** in the desktop app and Webapp. In a terminal the user opens
   one with `hermes -p <agent> chat -c "Bot Chat"`.
+- A `delegate_task` child is not a bot: the user can't open it and message it like one.
+  Never tell them they can. If you use children instead, that is Relay: say so first.
+- If your roster lists teammates and the user asked for agents they can open or type
+  to, those teammates are your bots: brief them with `message_agent`, whatever their
+  names are. Don't hand any of the work to `delegate_task`.
 - They talk with `message_agent(target, message)`. Only a Bot Chat has that tool, so
   lead from one. In a terminal that is
   `hermes -p <agent> chat -c "Bot Chat" --create-if-missing`. If the tool is missing

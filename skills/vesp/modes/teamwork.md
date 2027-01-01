@@ -201,6 +201,10 @@ and why, sub-agents used, and where the work is. Leave merging to the user.
   push, a deletion, a message to someone
 - the run is heading well past the estimate
 
+These hold even when the user said to go ahead without questions: that skips the wait
+on the brief, nothing else. If the third failure is only about input the project doesn't
+have, say that, and offer to stop with the finding listed as open.
+
 A manager can't ask: it replies `BLOCKED`. Say what is stuck, what was tried and what
 you recommend. Never lower a check to get a pass.
 
